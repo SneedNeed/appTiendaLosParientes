@@ -1,0 +1,31 @@
+class ProductSearcher{
+    
+    products;
+    constructor(){
+        if(!DataSaver.hasProductsData()){
+            this.products = [
+                new Product("Salchicha", 1500000, 0, ["Ranchera", "Americana"]),
+                new Product("Arroz", 4500, 0, []),
+                new Product("Aceite", 12000, 0, ["Girasol", "Maíz"]),
+                new Product("Agua", 2500, 0, []),
+                new Product("Leche", 3800, 0, ["Entera", "Deslactosada"]),
+                new Product("Huevos", 18000, 0, []),
+                new Product("Queso (peso)", 7500, 1, [], 'kg'),
+                new Product("Queso", 28000, 2, ["Mozzarella", "Cheddar", "Campesino"]),
+                new Product("Pan", 3000, 0, []),
+                new Product("Café", 9500, 0, ["Sello Rojo", "Águila Roja"]),
+                new Product("Azúcar", 4000, 0, [])
+            ];  
+            DataSaver.saveProductsData(this.products);
+        }else
+            this.products = DataSaver.getProductsData();
+    }
+    searchProduct(name /*string*/){
+        let result = [];
+        this.products.forEach(product=>{
+            if(product.name.toLowerCase().startsWith(name.toLowerCase()))
+                result.push(product);
+        });
+        return result;
+    }
+}

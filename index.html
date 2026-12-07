@@ -56,7 +56,7 @@
                 </div>
                 <div class="bill-itemsAmount-container">
                     <p class="bill-text">CANTIDAD DE ITEMS: </p>
-                    <p class="bill-text bill-items-amount">1</p>
+                    <p class="bill-text bill-items-amount">0</p>
                 </div>
                 <div class="products-registry-container">
                     <div class="products-container-title-container">
@@ -67,12 +67,18 @@
                     <div class="products-container">
                         <!--div class="product">
                             <p class="bill-text product-name">HELADO</p>
+                            <p class="bill-text product-amount">2</p>
                             <p class="bill-text product-price">$ 6.000</p>
                         </div-->
                     </div>
                     <div class="totalPrice-container">
                         <p class="bill-text">TOTAL</p>
                         <p class="bill-text totalPrice-text">$ 0</p>
+                    </div>
+                    <div class="extra-container" hidden="true">
+                        <h2 class="bill-text">Detalles</h2>
+                        <p class="bill-text cash-text">Billete para pago: 50.000</p>
+                        <p class="bill-text change-text">Vuelto: 34.500</p>
                     </div>
                 </div>
             </div>
@@ -82,16 +88,26 @@
                 <br>
                 <button class="button edit-button">Editar Precio F2</button>
                 <button class="button delete-button">Borrar Producto F7</button>
-                <button class="button cancel-button">Suspender Venta F9</button>
+                <!--button class="button cancel-button">Suspender Venta F9</button-->
                 <br>
                 <button class="button copy-button">Copiar Recibo F1</button>
+                <button class="button print-button">Imprimir <br> F11</button>
 
             </div>
         </main>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-        <script src="DataSaver.js"></script>
-        <script src="product.js"></script>
-        <script src="client.js"></script>
-        <script src="script.js"></script>
+        <!--script type="module" src="Code/script.js"></script-->
+        <script src="Code/DataSaver.js"></script>
+        <script src="Code/Exceptions/UndefinedException.js"></script>
+        <script src="Code/BillManager.js"></script>
+        <script src="Code/Products/product.js"></script>
+        <script src="Code/Products/BillProduct.js"></script>
+        <script src="Code/Logics/ProductSearcher.js"></script>
+        <script src="Code/Clients/Client.js"></script>
+        <script src="Code/Logics/ClientSearcher.js"></script>
+        <script src="Code/script.js"></script>
+        <!--script src="DataSaver.js"></script-->
+        <!--script src="client.js"></script>
+        <script src="script.js"></script-->
     </body>
 </html>

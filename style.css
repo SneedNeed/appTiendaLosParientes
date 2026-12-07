@@ -152,3 +152,51 @@ body{
 .buttons-container{
     width: 12vw;
 }
+.extra-container{
+    display: flex;
+    flex-direction: column;
+}
+.extra-container .bill-text{
+    text-align: left;
+}
+[hidden] {
+  display: none !important;
+}
+#print-area {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  body {
+    display: block;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+    background: white;
+  }
+
+  body > :not(#print-area) {
+    display: none !important;
+  }
+
+  #print-area {
+    display: block;
+    width: 72mm;
+  }
+
+  #print-area .bill-container {
+    width: 100%;
+    margin: 0;
+    padding: 2mm;
+    background: white;
+  }
+
+  #print-area * {
+    color: black !important;
+    font-size: 11px !important;
+  }
+}

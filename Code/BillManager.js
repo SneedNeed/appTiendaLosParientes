@@ -1,0 +1,223 @@
+class BillManager{
+    products = [];//BillProduct[]
+    chosenClient;
+    billClient = document.querySelector(".bill-client");
+    totalPriceText = document.querySelector(".totalPrice-text");
+    productsContainer = document.querySelector(".products-container");
+    totalPrice = 0;
+
+
+    chosenRow;
+
+    isEditing = false;
+    edittingProduct;
+    active = false;
+
+    constructor(){
+        this.active = true;
+        this.products = [];
+        this.total = 0;
+        this.productsContainer.innerHTML = '';
+
+        this.productsContainer.addEventListener('click', e=>{
+            const billProduct = e.target.closest('.product');
+            if(billProduct && !this.isEditing){
+                this.chooseRow(this.products[billProduct.classList[1]]);
+            }
+        });
+    }
+    chooseRow(row){
+        console.log(row);
+        if(this.chosenRow)
+            this.chosenRow.ui.father.removeAttribute('id');
+        if(this.chosenRow != row && row != null){
+            this.chosenRow = row;
+            this.chosenRow.ui.father.id = 'option-chosen';
+        }else
+            this.chosenRow = null;
+        
+        activeDeleteButton(this.chosenRow);
+        activeEditButton(this.chosenRow);
+    }
+    deleteChosenRow(){
+        if(this.chosenRow){
+            this.chosenRow.ui.father.remove();
+            this.products.splice(this.chosenRow.index, 1);
+        }
+        this.chooseRow(null);
+        for(let i = 0; i < this.products.length; i ++){
+            this.products[i].ui.father.classList = `product ${i}`;
+            this.products[i].index = i;
+        }
+        console.log(products);
+        this.updateTotalPriceText();
+        this.updateProductsCount();
+    }
+    chooseClient(client){
+        this.chosenClient = client;
+        this.billClient.innerHTML = client.name;
+
+        this.updatePriceByClient();
+    }
+    updateProductsCount(){
+        billItemsAmount.textContent = this.products.length;
+    }
+    updatePriceByClient(){
+        if(this.chosenClient){
+            this.products.forEach(product =>{
+                const newPrice = this.chosenClient.checkException(product.product.name);
+                if(newPrice > 0){
+                    product.product.price = newPrice;
+                    product.totalPrice = product.product.price * product.amount;
+                    product.ui.price.textContent = getMoneyFormat(product.totalPrice);
+                }
+            })
+        }
+        this.updateTotalPriceText();
+    }
+    addProduct(billProduct){
+        console.log(billProduct);
+        const product = document.createElement('div');
+        product.className = `product ${this.products.length}`;
+        
+        const productName = document.createElement('p');
+        productName.className = 'bill-text product-name';
+        productName.textContent = billProduct.name;
+
+        const productAmount = document.createElement('p');
+        productAmount.className = 'bill-text product-amount';
+        productAmount.innerHTML = '';
+
+        if(this.chosenClient){
+            const clientPrice = this.chosenClient.checkException(billProduct.name);
+            if(clientPrice > 0)
+                billProduct.price = clientPrice;
+        }
+
+        const productPrice = document.createElement('p');
+        productPrice.className = 'bill-text product-price';
+        productPrice.textContent = `$ ${getNumberFormat(billProduct.price)}`;
+
+        product.append(productName, productAmount, productPrice);
+
+        this.productsContainer.append(product);
+
+        const actProduct = {
+            product: billProduct,
+            amount: 1,
+            totalPrice: 0,
+            ui: {father: product ,name : productName, amountText : productAmount, price : productPrice},
+            index: this.products.length
+        };
+
+        this.products.push(actProduct);
+
+        this.startEditProductPrice(actProduct);
+        this.updateProductsCount();
+        return actProduct;
+
+    }
+    updateTotalPriceText(){
+        this.totalPrice = 0;
+        console.log(this.products);
+        this.products.forEach(product => this.totalPrice += product.totalPrice)
+        this.totalPriceText.textContent = `$ ${getNumberFormat(this.totalPrice)}`;
+    }
+    startEditProductPrice(product){
+        product.ui.amountText.textContent = '';
+        product.ui.amountText.contentEditable = true;
+        product.ui.amountText.focus();
+
+        product.ui.price.contentEditable = true;
+        //product.ui.price.textContent = product.product.price;
+        
+        this.isEditing = true;
+        this.edittingProduct = product;
+
+        product.ui.price.addEventListener('input', e=> this.formatPriceInput(e.target));
+
+    }
+    formatPriceInput = (element) => {
+        const selection = window.getSelection();
+        const range = selection.getRangeAt(0).cloneRange();
+        range.setStart(element, 0);
+
+        const digitsBeforeCursor = range.toString().replace(/\D/g, "").length;
+        const digits = element.textContent.replace(/\D/g, "");
+
+        element.textContent = digits ? `$ ${Number(digits).toLocaleString("es-CO")}` : "";
+        if (!element.firstChild) return;
+
+        const text = element.textContent;
+        let position = digits ? 2 : 0;
+        let count = 0;
+        while (position < text.length && count < digitsBeforeCursor) {
+            if (/\d/.test(text[position])) count++;
+            position++;
+        }
+
+        selection.collapse(element.firstChild, position);
+    };
+
+    completeProductEdit(){
+        if(this.isEditing){
+            this.edittingProduct.ui.price.removeEventListener('input', this.updateNumberFormat);
+            let amount = parseNumber(this.edittingProduct.ui.amountText.textContent);
+            amount = (amount > 0) ? amount : 1;
+
+            console.log(this.edittingProduct);
+            this.edittingProduct.amount = amount;
+
+            const newPrice = parseNumber(this.edittingProduct.ui.price.textContent);
+            if(this.edittingProduct.product.price != newPrice){
+                let question = `¿Cambiar el precio de ${this.edittingProduct.product.name} a ${newPrice}?\n
+                    0: Cambio temporal\n
+                    1: Cambio permamente`;
+                if(this.chosenClient)
+                    question += 
+                `\n     2: Precio especial para cliente`;
+                
+                if(this.edittingProduct.product.price == 0){
+                        this.edittingProduct.product.price = newPrice;
+                        DataSaver.saveProductsData(pSearcher.products);
+                }else
+                    switch(parseNumber(prompt(question))){
+                        default:
+                            this.edittingProduct.product.price = newPrice;
+                            break;
+                        case 0:
+                            this.edittingProduct.product.price = newPrice;
+                            break;
+                        case 1:
+                            this.edittingProduct.product.price = newPrice;
+                            DataSaver.saveProductsData(pSearcher.products);
+                            break;
+                        case 2:
+                            this.chosenClient.addException(this.edittingProduct.product.name, newPrice);
+                            DataSaver.saveClientsData(cSearcher.clients);
+                            break;
+
+                    }
+
+            }
+
+            this.edittingProduct.totalPrice = amount * this.edittingProduct.product.price;
+
+
+            this.edittingProduct.ui.price.textContent = `$ ${getNumberFormat(this.edittingProduct.totalPrice)}`;
+
+            this.edittingProduct.ui.amountText.textContent = amount;
+            this.edittingProduct.ui.amountText.contentEditable = false;
+            
+            this.edittingProduct.ui.price.contentEditable = false;
+
+
+            this.isEditing = false;
+
+            this.updateTotalPriceText();
+
+            productSearcher.focus();
+        }
+
+    }
+}
