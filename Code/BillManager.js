@@ -19,6 +19,25 @@ class BillManager{
         this.total = 0;
         this.productsContainer.innerHTML = '';
 
+        const date = new Date();
+        this.date = {
+            d: date.getDate(),
+            m: date.getMonth() + 1,//Mes - 1
+            y: date.getFullYear()
+        };
+        this.time = {
+            h: date.getHours(),
+            m: date.getMinutes(),
+            s: date.getSeconds(),
+            format: date.toLocaleTimeString("es-CO")
+        };
+
+        billDate.innerHTML = `${date.getDate()}/${monthNames[date.getMonth()]}/${date.getFullYear()}`;
+        billTime.innerHTML = date.toLocaleTimeString("es-CO");
+        billItemsAmount.textContent = 0;
+        this.billClient.textContent = '';
+        this.totalPriceText.textContent = getMoneyFormat(0);
+
         this.productsContainer.addEventListener('click', e=>{
             const billProduct = e.target.closest('.product');
             if(billProduct && !this.isEditing){
@@ -219,5 +238,28 @@ class BillManager{
             productSearcher.focus();
         }
 
+    }
+    getProductsDict(){
+        let result = [];
+        this.products.forEach(product=>{
+            result.push({
+                productName: product.product.name,
+                singularPrice: product.product.price,
+                amount: product.amount,
+                totalPrice: product.totalPrice
+            });
+        })
+        return result;
+
+    }
+    toDict(){
+        return {
+            date: this.date,
+            time: this.time,
+            client: this.chosenClient,
+            products: this.getProductsDict(),
+            totalPrice: this.totalPrice,
+            paid : 0
+        }
     }
 }

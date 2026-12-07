@@ -1,0 +1,41 @@
+
+.filter-container{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 80%;
+    height: 28px;
+    margin-bottom: 50px;
+}
+.filter-container p{
+    background: #fff;
+}
+.filter-container p, .filter-container input{
+    border: none;
+    outline: none;
+    border-radius: 10px;
+    height: 100%;
+    margin: 0;
+    padding: 10px 10px;
+    cursor: pointer;
+    transition: background .2s, border .2s, outline .2s;
+}
+.filter-container p:hover, .filter-container input:hover{
+    background-color: #c3f0f6;
+    outline: .5px solid #293446;
+}
+.client-input-container{
+    margin-top: 20px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    height: 80px;
+    width: 100%;
+}
+.client-input{
+    width: 50vw;
+    outline: none;
+    border: none;
+    height: 30px;
+    border-bottom: 1px solid #2d2d2d;
+}

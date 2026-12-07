@@ -95,7 +95,7 @@ const chooseNextOption = (i/*+1 || -1 */, type/*0:Product, 1:Client*/)=>{
         if(type == 0)
             chooseOption(foundProducts[actIndex].ref, foundProducts[actIndex].ui, actIndex);
         else if(type == 1)
-            chooseOption(foundClients[actIndex].product, foundClients[actIndex].ui, actIndex);
+            chooseOption(foundClients[actIndex].client, foundClients[actIndex].ui, actIndex);
     }
 };
 
@@ -158,37 +158,35 @@ const showFoundClients = clients =>{
 }
 
 const startNewSell = ()=>{
-    //Pendiente: COlocar que se habiliten los botones o campos
+    if(billManager == null || !billManager.active){
+        if(billManager != null){
+            DataSaver.appendBill(billManager.toDict());
+        }
 
-    billId.textContent = ++saleNum;
-    billManager = new BillManager();
+        billId.textContent = ++saleNum;
+        billManager = new BillManager();
 
-    const date = new Date();
 
-    billDate.innerHTML = `${date.getDate()}/${monthNames[date.getMonth()]}/${date.getFullYear()}`;
+        activeStartSaleButton(false);
+        activeFinishSaleButton(true);
+        activeCopyBillButton(false);
+        
+        activeProductSearcher(true);
+        activeClientSearcher(true);
 
-    billTime.innerHTML = date.toLocaleTimeString("es-CO");
+        productSearcher.focus();
 
-    billItemsAmount.textContent = 0;
-
-    activeStartSaleButton(false);
-    activeFinishSaleButton(true);
-    activeCopyBillButton(false);
-    
-    activeProductSearcher(true);
-    activeClientSearcher(true);
-
-    productSearcher.focus();
+    }
 
 }
 const printReceipt = () => {
-  const printArea = document.createElement("div");
-  printArea.id = "print-area";
-  printArea.append(document.querySelector(".bill-container").cloneNode(true));
-  document.body.append(printArea);
+    const printArea = document.createElement("div");
+    printArea.id = "print-area";
+    printArea.append(document.querySelector(".bill-container").cloneNode(true));
+    document.body.append(printArea);
 
-  window.print();
-  printArea.remove();
+    window.print();
+    printArea.remove();
 };
 
 
@@ -362,12 +360,14 @@ addEventListener('keydown', e=>{
                     }
                     clearSelectors();
                 }else if(actAction == 1){
-                    if(!cSearcher.constainsClient(chosenOption.option.name)){
+                    console.log()
+                    if(chosenOption.ui.textContent.startsWith('Crear ')){
                         cSearcher.clients.push(chosenOption.option);
                         DataSaver.saveClientsData(cSearcher.clients);
                     }
                     billManager.chooseClient(chosenOption.option);
                     clearSelectors();
+                    productSearcher.focus();
                 }
             }
             break;

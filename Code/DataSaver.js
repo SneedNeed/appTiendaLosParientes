@@ -14,6 +14,28 @@ class DataSaver{
     }
     static saveClientsData = clients /*Client*/=>
         localStorage.setItem('ClientsData', JSON.stringify(clients));
+    static appendBill(bill){
+        let registry;
+        if(this.contains('BillRegistry')){
+            registry = JSON.parse(localStorage.getItem('BillRegistry'));
+        }else{
+            registry = {};
+        }
+        const dateString = `${bill.date.d}/${bill.date.m}/${bill.date.y}`;
+        if(dateString in registry){
+            registry[dateString].push(bill);
+        }else
+            registry[dateString] = [bill];
+        
+        localStorage.setItem('BillRegistry', JSON.stringify(registry));
+    }
+    static getBills(){
+        if(this.contains('BillRegistry')){
+            return JSON.parse(localStorage.getItem('BillRegistry'));  
+        }else{
+            return {};
+        }
+    }
     static getProductsData = ()=>{
         const data = localStorage.getItem('ProductsData');
         let result = null;

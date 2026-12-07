@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Registro de facturas</title>
+        <meta charset="utf-8">
+        <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+        <link rel="stylesheet" type="text/css" href="billRegistryStyle.css">
+        <link rel="stylesheet" type="text/css" href="../style.css">
+    </head>
+    <body>
+        <h1 class="h1 title">Registro de facturas</h1>
+        <div class="filter-container">
+            <h2 class="sub-title">Filtros:</h2>
+            <input class="date-filter" type="date">
+            <p class="pay-filter">Pagados</p>
+            <p class="partialPay-filter">Pagados Parcialmente</p>
+            <p class="noPay-filter">No pagados</p>
+            <p class="client-filter">Por cliente</p>
+        </div>
+        <div class="client-input-container" hidden>
+            <p class="">Nombre del cliente:</p>
+            <input class="client-input" type="text" placeholder="">
+        </div>
+        <main class="bills-container">
+            
+        </main>
+        <script src="../Code/DataSaver.js"></script>
+        <script src="billRegistry.js"></script>
+    </body>
+</html>
