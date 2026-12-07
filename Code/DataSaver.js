@@ -29,6 +29,13 @@ class DataSaver{
         
         localStorage.setItem('BillRegistry', JSON.stringify(registry));
     }
+    static SetBillPay(date, index, pay){
+        const bills = this.getBills();
+        console.log(bills[date]);
+        console.log(index);
+        bills[date][index].paid = pay;
+        localStorage.setItem('BillRegistry', JSON.stringify(bills));
+    }
     static getBills(){
         if(this.contains('BillRegistry')){
             return JSON.parse(localStorage.getItem('BillRegistry'));  

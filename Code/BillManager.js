@@ -189,12 +189,11 @@ class BillManager{
 
             const newPrice = parseNumber(this.edittingProduct.ui.price.textContent);
             if(this.edittingProduct.product.price != newPrice){
-                let question = `¿Cambiar el precio de ${this.edittingProduct.product.name} a ${newPrice}?\n
-                    0: Cambio temporal\n
-                    1: Cambio permamente`;
+                let question = 
+                `¿Cambiar el precio de ${this.edittingProduct.product.name} a ${newPrice}?\n0: Cambio temporal\n1: Cambio permamente`;
                 if(this.chosenClient)
                     question += 
-                `\n     2: Precio especial para cliente`;
+                `\n2: Precio especial para cliente`;
                 
                 if(this.edittingProduct.product.price == 0){
                         this.edittingProduct.product.price = newPrice;
@@ -259,7 +258,10 @@ class BillManager{
             client: this.chosenClient,
             products: this.getProductsDict(),
             totalPrice: this.totalPrice,
-            paid : 0
+            paid : 0,
+            isPaid(){
+                return paid >= this.totalPrice;
+            }
         }
     }
 }

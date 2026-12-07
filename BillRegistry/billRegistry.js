@@ -1,14 +1,37 @@
 
 
 const dateInput = document.querySelector('.date-filter');
-const billContainer = document.querySelector('.bills-container');
+const billsContainer = document.querySelector('.bills-container');
 const date = new Date();
 const monthNames = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const filterButtons = document.querySelectorAll('.filter-button');
 
+const clientInputContainer = document.querySelector('.client-input-container');
+const clientInput = document.querySelector('.client-input');
+
+for(let i = 0; i < filterButtons.length; i ++){
+    filterButtons[i].addEventListener('click', e=> changeFilter(i));
+}
+
+let loadedRegistry = [];
+
+console.log(filterButtons);
+let filter = -1;
+/*{
+    -1: Ningun filtro,
+    0: Facturas pagadas,
+    1: Pagados parcialmente,
+    2: No pagados,
+    3: Por cliente  
+} */
 
 const getNumberFormat = number =>{
     return new Intl.NumberFormat('es-CO').format(number)
 }
+const parseNumber = (text) => {
+    const cleaned = text.replace(/[^\d,]/g, "").replace(",", ".");
+    return parseFloat(cleaned) || 0;
+};
 const getMoneyFormat = money => {return `$ ${getNumberFormat(money)}`};
 
 const getDateText = num =>{
@@ -22,13 +45,89 @@ const actDay = {
         return `${this.d}/${this.m}/${this.y}`
     }
 };
+const checkFilter = bill =>{
+    if(filter == -1) return true;
+    if(filter == 0 && bill.paid >= bill.totalPrice) return true;
+    if(filter == 1 && (bill.paid > 0 && bill.paid < bill.totalPrice)) return true;
+    if(filter == 2 && bill.paid == 0) return true;
+    return false;
+}
+const getInputDate = ()=>{
+    let dateText = dateInput.value.split('-');
+    return `${parseNumber(dateText[2])}/${parseNumber(dateText[1])}/${parseNumber(dateText[0])}`;
+}
+const searchBillByClient = ()=>{
+    if(filter == 3){
+        loadedRegistry.forEach(registry =>{
+            let active = (registry.bill.client == null) || (registry.bill.client.name.toLowerCase().startsWith(clientInput.value.toLowerCase()));
+            registry.ui.hidden = !active;
+        });
+    }
+}
+const changeFilter = i =>{
+    if(filter != i)
+        filter = i;
+    else
+        filter = -1;
+
+
+    clientInput.value = '';
+    clientInputContainer.hidden = (filter != 3);
+
+    for(let j = 0; j < filterButtons.length; j ++){
+        filterButtons[j].id = (filter == j)? 'filterChosen' : null;
+    }
+
+
+    loadedRegistry.forEach(registry =>{
+        registry.ui.hidden = !checkFilter(registry.bill);
+    });
+
+    if(filter == 3){
+        clientInput.focus();
+        searchBillByClient();
+    }
+}
 
 
 dateInput.value = `${actDay.y}-${getDateText(actDay.m)}-${getDateText(actDay.d)}`;
 
-const appendBill = bill =>{
+const addBillPay = (bill, target) =>{
+    if(bill.totalPrice > bill.paid){
+        console.log(target);
+        let newPay = parseNumber(prompt(`Agregar pago (Total a Pagar: ${getNumberFormat(bill.totalPrice)}, Pagado: ${getNumberFormat(bill.paid)})`));
+
+        const index = parseInt(target.classList[2]);
+        console.log(getInputDate());
+        console.log(index);
+        console.log(newPay);
+        DataSaver.SetBillPay(getInputDate(), index, newPay);
+        bill.paid = newPay;
+
+        if(newPay >= bill.totalPrice){
+            target.id = 'paid';
+        }else if(newPay > 0 && newPay < bill.totalPrice)
+            target.id = 'partial-paid';
+        
+        target.querySelector(`.totalPrice-text`).textContent =
+        `${getMoneyFormat(bill.totalPrice)} ${newPay > 0 ? ` |  Pagado: ${getMoneyFormat(newPay)}` : ''}`
+    }
+}
+
+const appendBill = (bill, index) =>{
     const container = document.createElement('div');
-    container.className = 'bill-container bill';
+    container.addEventListener('click', ()=> addBillPay(bill, container));
+
+    container.hidden = !checkFilter(bill);
+
+    if(bill.paid == 0){
+        container.id = 'not-paid';
+    }else if(bill.paid > 0 && bill.paid < bill.totalPrice){
+        container.id = 'partial-paid';
+    }else
+        container.id = 'paid';
+    
+    container.className = 'bill-container bill ' + index;
     container.innerHTML = 
                 `<div class="bill-date-text">
                     <p class="bill-text">Venta iniciada el</p>
@@ -66,11 +165,28 @@ const appendBill = bill =>{
     registryContainer.innerHTML += 
     `<div class="totalPrice-container">
         <p class="bill-text">TOTAL</p>
-        <p class="bill-text totalPrice-text">${getMoneyFormat(bill.totalPrice)}</p>
+        <p class="bill-text totalPrice-text">${getMoneyFormat(bill.totalPrice)} ${bill.paid > 0 ? ` |  Pagado: ${getMoneyFormat(bill.paid)}` : ''}</p>
     </div>`;
-    billContainer.append(container);
+    billsContainer.append(container);
+    loadedRegistry.push({ui: container, bill: bill});
 }
 
-console.log(DataSaver.getBills()[actDay.toString()]);
-for(let i = 0; i < DataSaver.getBills()[actDay.toString()].length; i ++)
-    appendBill(DataSaver.getBills()[actDay.toString()][i]);
+
+const loadBills = ()=>{
+    billsContainer.innerHTML = '';
+    console.log(getInputDate());
+    loadedRegistry = [];
+    try{
+        for(let i = 0; i < DataSaver.getBills()[getInputDate()].length; i ++)
+            appendBill(DataSaver.getBills()[getInputDate()][i], loadedRegistry.length);
+    }catch(error){
+        billsContainer.innerHTML = `<h2>No se ha encontrado ninguna factura en la fecha ${getInputDate()}</h2>`
+    }
+}
+loadBills();
+window.addEventListener("storage", loadBills)
+
+dateInput.addEventListener('input', loadBills);
+
+clientInput.addEventListener('input', searchBillByClient)
+

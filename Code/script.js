@@ -295,7 +295,7 @@ clientSearcher.addEventListener('input', e => onInputChanged(clientSearcher, 1))
 
 const getMoneyFormat = money => {return `$ ${getNumberFormat(money)}`};
 
-copyBillButton.addEventListener('click', e => copyBill(billContainer));
+copyBillButton.addEventListener('click', e => copyBill(billsContainer));
 startBillButton.addEventListener('click', startNewSell);
 editButton.addEventListener('click', ()=>{
     if(billManager && billManager.chosenRow)
@@ -321,7 +321,7 @@ addEventListener('keydown', e=>{
             break;
         case 'F1':
             e.preventDefault();
-            copyBill(billContainer);
+            copyBill(billsContainer);
             break;
         case 'F2':
             e.preventDefault();

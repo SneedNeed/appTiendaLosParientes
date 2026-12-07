@@ -3,7 +3,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 80%;
+    width: 90%;
+    gap: 20px;
     height: 28px;
     margin-bottom: 50px;
 }
@@ -38,4 +39,29 @@
     border: none;
     height: 30px;
     border-bottom: 1px solid #2d2d2d;
+}
+.bill-container{
+    cursor: pointer;
+}
+.bills-container{
+    display: flex;
+    flex-direction: column-reverse;
+}
+#filterChosen{
+    background-color: #c3f0f6;
+    outline: .5px solid #293446;
+}
+#paid{
+    border: solid #188157 2px;
+    box-shadow: #188157 0 0 4px 0px;
+}
+#partial-paid{
+    border:solid #d7f10d 2px;
+    box-shadow: #d7f10d 0 0 4px 0px;
+    
+}
+#not-paid{
+    border: solid #9e1a1a 2px;
+    box-shadow: #9e1a1a 0 0 4px 0px;
+    
 }
