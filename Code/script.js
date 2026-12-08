@@ -21,6 +21,8 @@ const changeText = document.querySelector('.change-text');
 //Buttons
 const startBillButton = document.querySelector('.start-button');
 const endBillButton = document.querySelector('.finish-button');
+const editBillButton = document.querySelector('.editBill-button');
+
 const editButton = document.querySelector('.edit-button');
 const deleteButton = document.querySelector('.delete-button');
 
@@ -39,6 +41,7 @@ const activeDeleteButton = active => deleteButton.disabled = !active;
 const activeStartSaleButton = active => startBillButton.disabled = !active;
 const activeFinishSaleButton = active => endBillButton.disabled = !active;
 const activeCopyBillButton = active => copyBillButton.disabled = !active;
+const activeEditBillButton = active => editBillButton.disabled = !active;
 
 const activeProductSearcher = active => productSearcher.disabled = !active;
 const activeClientSearcher = active => clientSearcher.disabled = !active;
@@ -59,6 +62,11 @@ let billActive = false;
 
 let saleNum = 0;
 
+const numberPrompt = new NumberPrompt();
+
+const askPayment = async (question, def) => {
+    return await numberPrompt.show(question, def);
+};
 const addFoundObject = (content, className, father) =>{
     const p = document.createElement('p');
     p.className = className;
@@ -68,8 +76,16 @@ const addFoundObject = (content, className, father) =>{
     return p;
 }
 const parseNumber = (text) => {
-    const cleaned = text.replace(/[^\d,]/g, "").replace(",", ".");
-    return parseFloat(cleaned) || 0;
+    try{
+        const cleaned = text.replace(/[^\d,]/g, "").replace(",", ".");
+        return parseFloat(cleaned) || 0;
+    }catch(error){
+        if(error instanceof TypeError){
+            console.error(error.message);
+        }
+        console.error(error.message)
+        return 0;
+    }
 };
 const getNumberFormat = number =>{
     return new Intl.NumberFormat('es-CO').format(number)
@@ -159,6 +175,7 @@ const showFoundClients = clients =>{
 
 const startNewSell = ()=>{
     if(billManager == null || !billManager.active){
+        activeEditBillButton(false);
         if(billManager != null){
             DataSaver.appendBill(billManager.toDict());
         }
@@ -166,7 +183,7 @@ const startNewSell = ()=>{
         billId.textContent = ++saleNum;
         billManager = new BillManager();
 
-
+        extraContainer.hidden = true;
         activeStartSaleButton(false);
         activeFinishSaleButton(true);
         activeCopyBillButton(false);
@@ -256,9 +273,10 @@ const clearSelectors = ()=>{
     chooseOption(null, null, -1);
 }
 
-const finishBill = ()=>{
+const finishBill = async ()=>{
     if(billManager != null && billManager.active){
-        billManager.chooseRow(null);
+        activeEditBillButton(true);
+        billManager.finishBill();
 
         activeDeleteButton(false);
         activeStartSaleButton(true);
@@ -269,23 +287,42 @@ const finishBill = ()=>{
         activeClientSearcher(false);
         activeProductSearcher(false);
 
-        billManager.active = false;
+        let cash;
+        let loopCondition;
+        do{
+            let answer = await askPayment(`¿Cuanto va a pagar en efectivo? (Total a pagar: ${getMoneyFormat(billManager.totalPrice)})`);
+            console.log(answer);
+            cash = parseNumber(answer);
+            loopCondition = cash >= billManager.totalPrice || cash == 0;
+        } while(!loopCondition);
 
-        let answer = prompt('¿Cuanto va a pagar en efectivo?');
-
-        let cash = parseNumber(answer);
         if(cash > 0){
             if(cash <= 1000)
                 cash *= 1000;
-            
+
             cashText.textContent = `Billete para pago: ${getMoneyFormat(cash)}`;
             changeText.textContent = `Vuelto: ${getMoneyFormat(Math.abs(cash - billManager.totalPrice))}`;
 
             extraContainer.hidden = false;
         }
+            
     }
 }
+const editBill = ()=>{
+    if(billManager && !billManager.active){
+        billManager.active = true;
+        extraContainer.hidden = true;
 
+        activeClientSearcher(true);
+        activeProductSearcher(true);
+        
+        activeFinishSaleButton(true);
+        activeStartSaleButton(false);
+        activeEditBillButton(false);
+
+        productSearcher.focus();
+    }
+}
 productSearcher.addEventListener('blur', clearSelectors);
 clientSearcher.addEventListener('blur', clearSelectors);
 
@@ -299,38 +336,47 @@ copyBillButton.addEventListener('click', e => copyBill(billsContainer));
 startBillButton.addEventListener('click', startNewSell);
 editButton.addEventListener('click', ()=>{
     if(billManager && billManager.chosenRow)
-        billManager.startEditProductPrice(billManager.chosenRow);
+        billManager.startEditProductPrice(billManager.chosenRow, 0);
 });
 deleteButton.addEventListener('click', ()=> billManager.deleteChosenRow());
 
 endBillButton.addEventListener('click', finishBill);
 
+editBillButton.addEventListener('click', editBill);
+
 printBillButton.addEventListener('click', e=>{
-    if (!e.repeat) printReceipt();
+    if (!e.repeat) printCurrentInvoice();
 });
+
 
 addEventListener('keydown', e=>{
     switch(e.key){
         case 'ArrowDown':
+            e.preventDefault();
             if(!billManager.isEditing)
                 chooseNextOption(1, actAction);
             break;
         case 'ArrowUp':
+            e.preventDefault();
             if(!billManager.isEditing)
                 chooseNextOption(-1,actAction);
             break;
         case 'F1':
             e.preventDefault();
-            copyBill(billsContainer);
+            copyBill(billContainer);
             break;
         case 'F2':
             e.preventDefault();
             if(billManager && billManager.chosenRow)
-                billManager.startEditProductPrice(billManager.chosenRow);
+                billManager.startEditProductPrice(billManager.chosenRow, 0);
             break;
         case 'F5':
             e.preventDefault();
             finishBill();
+            break;
+        case 'F6':
+            e.preventDefault();
+            editBill();
             break;
         case 'F3':
             e.preventDefault();
@@ -342,7 +388,7 @@ addEventListener('keydown', e=>{
             break;
         case 'F11':
             e.preventDefault();
-            if (!e.repeat) printReceipt();
+            if (!e.repeat) printCurrentInvoice();
             break;
         case 'Enter':
             e.preventDefault();
@@ -376,6 +422,8 @@ addEventListener('keydown', e=>{
 
 activeStartSaleButton(true);
 activeFinishSaleButton(false);
+activeEditBillButton(false);
+
 activeEditButton(false);
 activeDeleteButton(false);
 activeCopyBillButton(false);

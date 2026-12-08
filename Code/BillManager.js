@@ -45,7 +45,21 @@ class BillManager{
             }
         });
     }
+    finishBill(){
+        this.active = false;
+        if(this.chosenRow){
+            this.completeProductEdit();
+        }
+        this.chooseRow(null);
+    }
     chooseRow(row){
+        /*{
+            product: billProduct,
+            amount: 1,
+            totalPrice: 0,
+            ui: {father: product ,name : productName, amountText : productAmount, price : productPrice},
+            index: this.products.length
+        };*/
         console.log(row);
         if(this.chosenRow)
             this.chosenRow.ui.father.removeAttribute('id');
@@ -60,6 +74,10 @@ class BillManager{
     }
     deleteChosenRow(){
         if(this.chosenRow){
+            if(this.isEditing){
+                this.edittingProduct = null;
+                this.isEditing = false;
+            }
             this.chosenRow.ui.father.remove();
             this.products.splice(this.chosenRow.index, 1);
         }
@@ -71,6 +89,7 @@ class BillManager{
         console.log(products);
         this.updateTotalPriceText();
         this.updateProductsCount();
+        productSearcher.focus();
     }
     chooseClient(client){
         this.chosenClient = client;
@@ -98,7 +117,7 @@ class BillManager{
         console.log(billProduct);
         const product = document.createElement('div');
         product.className = `product ${this.products.length}`;
-        
+
         const productName = document.createElement('p');
         productName.className = 'bill-text product-name';
         productName.textContent = billProduct.name;
@@ -130,8 +149,11 @@ class BillManager{
         };
 
         this.products.push(actProduct);
+        this.chooseRow(actProduct);
+        product.addEventListener('dblclick', e=>{e.preventDefault(); this.startEditProductPrice(actProduct, 1)});
 
-        this.startEditProductPrice(actProduct);
+        this.startEditProductPrice(actProduct, 0);
+
         this.updateProductsCount();
         return actProduct;
 
@@ -142,12 +164,15 @@ class BillManager{
         this.products.forEach(product => this.totalPrice += product.totalPrice)
         this.totalPriceText.textContent = `$ ${getNumberFormat(this.totalPrice)}`;
     }
-    startEditProductPrice(product){
-        product.ui.amountText.textContent = '';
-        product.ui.amountText.contentEditable = true;
-        product.ui.amountText.focus();
-
-        product.ui.price.contentEditable = true;
+    startEditProductPrice(product, editType){//0: Editar cantidad, 1: Editar precio
+        if(editType == 0){
+            product.ui.amountText.textContent = '';
+            product.ui.amountText.contentEditable = true;
+            product.ui.amountText.focus();
+        }else if(editType == 1){
+            product.ui.price.contentEditable = true;
+            product.ui.price.focus();
+        }
         //product.ui.price.textContent = product.product.price;
         
         this.isEditing = true;
@@ -234,6 +259,7 @@ class BillManager{
 
             this.updateTotalPriceText();
 
+            this.chooseRow(null);
             productSearcher.focus();
         }
 

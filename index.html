@@ -39,6 +39,10 @@
                 </div>
                 <a href="BillRegistry/billRegistryIndex.html" target="_blank">Registro facturas</a>
             </div>
+            <div class="printerConection-container">
+                <div id="NotConection" class="printer-conection"></div>
+                <p>Conexión impresora</p>
+            </div>
         </header>
         <main class="main">
             <div class="bill-container">
@@ -86,8 +90,9 @@
             <div class="buttons-container">
                 <button class="button start-button">Iniciar Venta F3</button>
                 <button class="button finish-button">Finalizar Venta F5</button>
+                <button class="button editBill-button">Editar Factura F6</button>
                 <br>
-                <button class="button edit-button">Editar Precio F2</button>
+                <button class="button edit-button">Editar Cantidad F2</button>
                 <button class="button delete-button">Borrar Producto F7</button>
                 <!--button class="button cancel-button">Suspender Venta F9</button-->
                 <br>
@@ -96,6 +101,16 @@
 
             </div>
         </main>
+        <dialog class="number-prompt">
+            <form method="dialog">
+                <p class="number-prompt-message"></p>
+                <input class="number-prompt-input" type="text" inputmode="numeric" autocomplete="off">
+                <button value="ok">Aceptar</button>
+                <button type="button" class="number-prompt-cancel">Cancelar</button>
+            </form>
+        </dialog>
+
+        <script src="Code/Logics/NumberPrompt.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
         <!--script type="module" src="Code/script.js"></script-->
         <script src="Code/DataSaver.js"></script>
@@ -107,8 +122,8 @@
         <script src="Code/Clients/Client.js"></script>
         <script src="Code/Logics/ClientSearcher.js"></script>
         <script src="Code/script.js"></script>
-        <!--script src="DataSaver.js"></script-->
-        <!--script src="client.js"></script>
-        <script src="script.js"></script-->
+        
+        <script src="Code/PrinterClient.js"></script>
+        <script src="Code/printing.js"></script>
     </body>
 </html>
