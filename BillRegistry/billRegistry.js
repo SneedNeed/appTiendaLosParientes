@@ -31,9 +31,48 @@ const getNumberFormat = number =>{
     return new Intl.NumberFormat('es-CO').format(number)
 }
 const parseNumber = (text) => {
-    const cleaned = text.replace(/[^\d,]/g, "").replace(",", ".");
-    return parseFloat(cleaned) || 0;
+    try{
+        const cleaned = text.replace(/[^\d,]/g, "").replace(",", ".");
+        return parseFloat(cleaned) || 0;
+    }catch(e){
+        console.error(e.message);
+        return 0;
+    }
 };
+async function copyBill(selectorOElemento) {
+    const elemento = typeof selectorOElemento === 'string' 
+        ? document.querySelector(selectorOElemento) 
+        : selectorOElemento;
+
+    if (!elemento) {
+        console.error("El elemento a capturar no existe en el DOM.");
+        return;
+    }
+
+    try {
+        const blobPromise = html2canvas(elemento, {
+            scale: 2,
+            backgroundColor: null,
+            useCORS: true,   // <--- ¡Crucial para permitir imágenes externas/locales!
+            allowTaint: true // <--- Evita que falle si algún recurso cruza políticas de seguridad
+        }).then(canvas => {
+            return new Promise((resolve, reject) => {
+                canvas.toBlob(blob => {
+                    if (blob) resolve(blob);
+                    else reject(new Error("El canvas generó un blob vacío."));
+                }, "image/png");
+            });
+        });
+
+        const item = new ClipboardItem({ "image/png": blobPromise });
+        await navigator.clipboard.write([item]);
+        
+        console.log("¡Imagen del recibo copiada con éxito!");
+
+    } catch (error) {
+        console.error("Ocurrió un error al intentar copiar la imagen:", error);
+    }
+}
 const getMoneyFormat = money => {return `$ ${getNumberFormat(money)}`};
 
 const getDateText = num =>{
@@ -119,6 +158,7 @@ const addBillPay = async (bill, target) =>{
 const appendBill = (bill, index) =>{
     const container = document.createElement('div');
     container.addEventListener('click', ()=> addBillPay(bill, container));
+    container.addEventListener('dblclick', ()=> copyBill(container));
 
     container.hidden = !checkFilter(bill);
 
