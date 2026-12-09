@@ -2,6 +2,8 @@ const { EscPosBuilder, Alignment } = require("./EscPosBuilder");
 
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
+const NAME_COLUMN_WIDTH = 30;
+
 const pad = (value) => String(value).padStart(2, "0");
 
 const formatDate = (date) => {
@@ -20,7 +22,7 @@ class InvoiceFormatter {
     this.#store = store;
   }
 
-  build({ client = "", items, date = new Date() }) {
+  build({ client = "", items, cash = 0, date = new Date() }) {
     const builder = new EscPosBuilder();
 
     this.#header(builder);
@@ -30,13 +32,11 @@ class InvoiceFormatter {
       .line(`Fecha de venta: ${formatDate(date)}`)
       .line(`Cliente: ${client}`)
       .line()
-      .columns("PRODUCTOS", "VALOR", 8);
+      .columns("PRODUCTO".padEnd(NAME_COLUMN_WIDTH) + "CANT", "VALOR");
 
     let total = 0;
     for (const item of items) {
-      const quantity = item.quantity ?? 1;
-      const name = quantity === 1 ? item.name : `${quantity} x ${item.name}`;
-      builder.columns(name, formatPrice(item.total));
+      this.#itemRow(builder, item);
       total += item.total;
     }
 
@@ -47,9 +47,26 @@ class InvoiceFormatter {
       .columns("      TOTAL", `$ ${formatPrice(total)}`)
       .setDoubleWidth(false);
 
+    if (cash > 0 && cash >= total) {
+      builder
+        .line()
+        .columns("BILLETE PARA PAGO:", `$ ${formatPrice(cash)}`)
+        .setDoubleWidth(true)
+        .columns("VUELTO:", `$ ${formatPrice(cash - total)}`)
+        .setDoubleWidth(false);
+    }
+
     this.#footer(builder);
 
     return builder.feed(7).partialCut().toBuffer();
+  }
+
+  #itemRow(builder, { name, quantity = 1, total }) {
+    const fits = name.length < NAME_COLUMN_WIDTH;
+    if (!fits) builder.line(name);
+
+    const label = (fits ? name : "").padEnd(NAME_COLUMN_WIDTH);
+    builder.columns(label + quantity, formatPrice(total));
   }
 
   #header(builder) {

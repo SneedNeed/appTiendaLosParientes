@@ -9,6 +9,8 @@ const filterButtons = document.querySelectorAll('.filter-button');
 const clientInputContainer = document.querySelector('.client-input-container');
 const clientInput = document.querySelector('.client-input');
 
+const numberPrompt = new NumberPrompt();
+
 for(let i = 0; i < filterButtons.length; i ++){
     filterButtons[i].addEventListener('click', e=> changeFilter(i));
 }
@@ -92,10 +94,10 @@ const changeFilter = i =>{
 
 dateInput.value = `${actDay.y}-${getDateText(actDay.m)}-${getDateText(actDay.d)}`;
 
-const addBillPay = (bill, target) =>{
+const addBillPay = async (bill, target) =>{
     if(bill.totalPrice > bill.paid){
         console.log(target);
-        let newPay = parseNumber(prompt(`Agregar pago (Total a Pagar: ${getNumberFormat(bill.totalPrice)}, Pagado: ${getNumberFormat(bill.paid)})`));
+        let newPay = parseNumber(await numberPrompt.show(`Agregar pago (Total a Pagar: ${getNumberFormat(bill.totalPrice)}, Pagado: ${getNumberFormat(bill.paid)})`));
 
         const index = parseInt(target.classList[2]);
         console.log(getInputDate());

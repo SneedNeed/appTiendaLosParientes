@@ -8,11 +8,12 @@ const receiptPrinter = new PrinterClient({
 
 // Adapt this function to your own variable names
 const readCurrentSale = () => ({
-  client: "",
+  client: billManager.chosenClient?.name ?? "",
+  cash: billManager.cash,
   items: billManager.products.map((entry) => ({
-    name: entry.product.name,
-    quantity: entry.amount,
-    total: entry.totalPrice,
+    name: entry.ui?.name?.textContent.trim() || entry.product.name,
+    quantity: Number(entry.amount),
+    total: Math.round(entry.totalPrice),
   })),
 });
 

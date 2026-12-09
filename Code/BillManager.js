@@ -18,6 +18,7 @@ class BillManager{
         this.products = [];
         this.total = 0;
         this.productsContainer.innerHTML = '';
+        this.cash = 0;
 
         const date = new Date();
         this.date = {
@@ -127,21 +128,22 @@ class BillManager{
         productAmount.innerHTML = '';
 
         if(this.chosenClient){
-            const clientPrice = this.chosenClient.checkException(billProduct.name);
+            const clientPrice = this.chosenClient.checkException(billProduct.option.name);
             if(clientPrice > 0)
-                billProduct.price = clientPrice;
+                billProduct.ref.price = clientPrice;
         }
 
         const productPrice = document.createElement('p');
         productPrice.className = 'bill-text product-price';
-        productPrice.textContent = `$ ${getNumberFormat(billProduct.price)}`;
+        productPrice.textContent = `$ ${getNumberFormat(billProduct.option.price)}`;
 
         product.append(productName, productAmount, productPrice);
 
         this.productsContainer.append(product);
 
         const actProduct = {
-            product: billProduct,
+            name: billProduct.name,
+            product: billProduct.option,
             amount: 1,
             totalPrice: 0,
             ui: {father: product ,name : productName, amountText : productAmount, price : productPrice},
@@ -165,21 +167,22 @@ class BillManager{
         this.totalPriceText.textContent = `$ ${getNumberFormat(this.totalPrice)}`;
     }
     startEditProductPrice(product, editType){//0: Editar cantidad, 1: Editar precio
-        if(editType == 0){
-            product.ui.amountText.textContent = '';
-            product.ui.amountText.contentEditable = true;
-            product.ui.amountText.focus();
-        }else if(editType == 1){
-            product.ui.price.contentEditable = true;
-            product.ui.price.focus();
+        if(!this.isEditing){
+            if(editType == 0){
+                product.ui.amountText.textContent = '';
+                product.ui.amountText.contentEditable = true;
+                product.ui.amountText.focus();
+            }else if(editType == 1){
+                product.ui.price.contentEditable = true;
+                product.ui.price.focus();
+            }
+            //product.ui.price.textContent = product.product.price;
+            
+            this.isEditing = true;
+            this.edittingProduct = product;
+
+            product.ui.price.addEventListener('input', e=> this.formatPriceInput(e.target));
         }
-        //product.ui.price.textContent = product.product.price;
-        
-        this.isEditing = true;
-        this.edittingProduct = product;
-
-        product.ui.price.addEventListener('input', e=> this.formatPriceInput(e.target));
-
     }
     formatPriceInput = (element) => {
         const selection = window.getSelection();
@@ -268,7 +271,7 @@ class BillManager{
         let result = [];
         this.products.forEach(product=>{
             result.push({
-                productName: product.product.name,
+                productName: product.name,
                 singularPrice: product.product.price,
                 amount: product.amount,
                 totalPrice: product.totalPrice

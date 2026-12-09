@@ -1,67 +1,243 @@
+.title {
+    margin: 4px 0 20px;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
 
-.filter-container{
+.sub-title {
+    margin: 0;
+    color: var(--muted-color);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Filters */
+
+.filter-container {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 12px 20px;
     width: 90%;
-    gap: 20px;
-    height: 28px;
-    margin-bottom: 50px;
+    margin-bottom: 24px;
+    padding: 12px 16px;
+    background: var(--white-color);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
 }
-.filter-container p{
-    background: #fff;
-}
-.filter-container p, .filter-container input{
-    border: none;
-    outline: none;
-    border-radius: 10px;
-    height: 100%;
-    margin: 0;
-    padding: 10px 10px;
-    cursor: pointer;
-    transition: background .2s, border .2s, outline .2s;
-}
-.filter-container p:hover, .filter-container input:hover{
-    background-color: #c3f0f6;
-    outline: .5px solid #293446;
-}
-.client-input-container{
-    margin-top: 20px;
-    display: flex;
-    gap: 8px;
+
+.filter-container p,
+.filter-container input {
+    display: inline-flex;
     align-items: center;
-    height: 80px;
-    width: 100%;
-}
-.client-input{
-    width: 50vw;
+    height: var(--control-height);
+    margin: 0;
+    padding: 0 14px;
+    background: var(--white-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
     outline: none;
-    border: none;
-    height: 30px;
-    border-bottom: 1px solid #2d2d2d;
-}
-.bill-container{
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
+    user-select: none;
+    transition: transform .1s, background-color .15s, border-color .15s, color .15s, box-shadow .15s;
 }
-.bills-container{
+
+.filter-container p:hover,
+.filter-container input:hover {
+    background: var(--accent-soft-color);
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+.filter-container p:active {
+    background: var(--accent-active-color);
+    transform: scale(.96);
+}
+
+.filter-container input:focus {
+    border-color: var(--accent-color);
+    box-shadow: var(--focus-ring);
+}
+
+#filterChosen,
+.filter-container #filterChosen:hover {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: var(--white-color);
+}
+
+#filterChosen:hover {
+    background: #1d4ed8;
+}
+
+/* Client input */
+
+.client-input-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 90%;
+    margin-bottom: 24px;
+    animation: slide-in .2s ease-out;
+}
+
+.client-input-container p {
+    margin: 0;
+    color: var(--muted-color);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.client-input {
+    flex: 1;
+    max-width: 50vw;
+    height: var(--control-height);
+    padding: 0 12px;
+    background: var(--white-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.client-input:hover {
+    border-color: var(--border-hover-color);
+}
+
+.client-input:focus {
+    border-color: var(--accent-color);
+    box-shadow: var(--focus-ring);
+}
+
+@keyframes slide-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Bills */
+
+.bills-container {
     display: flex;
     flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 16px;
 }
-#filterChosen{
-    background-color: #c3f0f6;
-    outline: .5px solid #293446;
+
+.bills-container .bill-container {
+    --status-color: var(--border-color);
+    margin: 0;
+    border: 2px solid var(--status-color);
+    box-shadow: var(--shadow), 0 0 8px 0 transparent;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s, border-color .15s;
 }
-#paid{
-    border: solid #188157 2px;
-    box-shadow: #188157 0 0 4px 0px;
+
+.bills-container .bill-container:hover {
+    box-shadow: var(--shadow), 0 0 12px 1px var(--status-color);
+    transform: translateY(-2px);
 }
-#partial-paid{
-    border:solid #d7f10d 2px;
-    box-shadow: #d7f10d 0 0 4px 0px;
-    
+
+.bills-container .bill-container:active {
+    transform: translateY(0);
 }
-#not-paid{
-    border: solid #9e1a1a 2px;
-    box-shadow: #9e1a1a 0 0 4px 0px;
-    
+
+#paid {
+    --status-color: #188157;
+}
+
+#partial-paid {
+    --status-color: #c9b80b;
+}
+
+#not-paid {
+    --status-color: #9e1a1a;
+}
+
+#paid,
+#partial-paid,
+#not-paid {
+    box-shadow: var(--shadow), 0 0 8px 0 var(--status-color);
+}
+
+#paid:hover,
+#partial-paid:hover,
+#not-paid:hover {
+    box-shadow: var(--shadow), 0 0 14px 2px var(--status-color);
+}
+
+@media (max-width: 640px) {
+    .filter-container,
+    .client-input-container {
+        width: 100%;
+    }
+
+    .client-input {
+        max-width: none;
+    }
+}
+@media print {
+    @page {
+        margin: 0;
+    }
+
+    body {
+        display: block;
+        margin: 0;
+        padding: 0;
+        min-height: 0;
+        background: white;
+    }
+
+    body > :not(#print-area) {
+        display: none !important;
+    }
+
+    #print-area {
+        display: block;
+        width: 72mm;
+    }
+
+    #print-area .bill-container {
+        width: 100%;
+        margin: 0;
+        padding: 2mm;
+        background: white;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    #print-area * {
+        color: black !important;
+        font-size: 15px !important;
+        box-shadow: none !important;
+    }
+
+    #print-area .products-container-title-container,
+    #print-area .totalPrice-container {
+        border-color: black;
+    }
+
+    #print-area .products-container-title-container > :last-child,
+    #print-area .product > .product-price {
+        width: 20mm;
+    }
+
+    #print-area #option-chosen {
+        background: none;
+    }
 }

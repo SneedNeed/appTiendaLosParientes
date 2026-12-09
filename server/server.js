@@ -80,7 +80,7 @@ const handleApi = async (request, response, route) => {
     if (!Array.isArray(body?.items) || body.items.length === 0 || !body.items.every(isValidItem)) {
       return sendJson(response, 400, { error: "La factura no tiene productos válidos" });
     }
-    data = formatter.build({ client: body.client ?? "", items: body.items });
+    data = formatter.build({ client: body.client ?? "", items: body.items, cash: body.cash });
   } else if (route === "POST /api/drawer") {
     data = new EscPosBuilder().openCashDrawer().toBuffer();
   } else {

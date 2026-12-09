@@ -64,9 +64,6 @@ let saleNum = 0;
 
 const numberPrompt = new NumberPrompt();
 
-const askPayment = async (question, def) => {
-    return await numberPrompt.show(question, def);
-};
 const addFoundObject = (content, className, father) =>{
     const p = document.createElement('p');
     p.className = className;
@@ -97,7 +94,7 @@ let actAction = 0;
     2: producto de factura
 } */
 
-const chosenOption = {
+let chosenOption = {
     option: null,
     ui: null,
     index: -1
@@ -109,23 +106,34 @@ const chooseNextOption = (i/*+1 || -1 */, type/*0:Product, 1:Client*/)=>{
     if((chosenOption.index + i) >= 0 && (chosenOption.index + i) < limit){
         let actIndex = chosenOption.index + i;
         if(type == 0)
-            chooseOption(foundProducts[actIndex].ref, foundProducts[actIndex].ui, actIndex);
+            chooseOption(foundProducts[actIndex], actIndex);
         else if(type == 1)
-            chooseOption(foundClients[actIndex].client, foundClients[actIndex].ui, actIndex);
+            chooseOption(foundClients[actIndex], actIndex);
     }
 };
 
-const chooseOption = (option, ui, index)=>{
+const chooseOption = (option, index)=>{
+    console.log(option);
     if(chosenOption.ui)
         chosenOption.ui.removeAttribute('id');
+    if(option){
+        chosenOption = {
+            name : option.name,
+            option : option.ref,
+            ui : option.ui,
+            index : index,
+        }
 
-    chosenOption.option = option;
-    chosenOption.ui = ui;
-    chosenOption.index = index;
-
-    if(index >= 0){
-        ui.id = 'option-chosen';
-    }
+        if(index >= 0){
+            option.ui.id = 'option-chosen';
+        }
+    }else
+        chosenOption = {
+            name: null,
+            option: null,
+            ui: null,
+            index: -1
+        };
 }
 
 let foundProducts = [];//FoundProduct[]
@@ -134,12 +142,14 @@ const showFoundProducts = products =>{
     products.forEach(product => {
         if(product.options.length == 0)
             foundProducts.push({
+                name: product.name,
                 ref: product, 
                 ui: addFoundObject(product.name, 'possibleProduct possibleOption', productSelecter)
             });
         else
             product.options.forEach(option =>
                 foundProducts.push({
+                    name: `${product.name} (${option})`,
                     ref: product, 
                     ui: addFoundObject(`${product.name} (${option})`, 'possibleProduct possibleOption', productSelecter)
                 }));
@@ -151,6 +161,7 @@ const showFoundProducts = products =>{
             ui: addFoundObject(`Crear Producto "${productSearcher.value}"`, 'possibleProduct possibleOption', productSelecter)
         });
     }
+    console.log(foundProducts);
 
 };
 
@@ -159,7 +170,7 @@ const showFoundClients = clients =>{
     foundClients = [];
     clients.forEach(client => {
         foundClients.push({
-            client: client,
+            ref: client,
             ui: addFoundObject(client.name, 'possibleProduct possibleOption', clientSelecter)
         });
     });
@@ -167,7 +178,7 @@ const showFoundClients = clients =>{
     if(foundClients.length == 0){
         const client = new Client(clientSearcher.value, {});
         foundClients.push({
-            client: client,
+            ref: client,
             ui: addFoundObject(`Crear Cliente "${clientSearcher.value}"`, 'possibleProduct possibleOption', clientSelecter)
         });
     }
@@ -214,7 +225,7 @@ const onInputChanged = (input, type /*0:Product, 1:Client*/) =>{
             showFoundProducts(pSearcher.searchProduct(input.value));
             actAction = 0;
             
-            chooseOption(foundProducts[0].ref, foundProducts[0].ui, 0);
+            chooseOption(foundProducts[0], 0);
         }
     }else{
         clientSelecter.innerHTML = '';
@@ -222,13 +233,13 @@ const onInputChanged = (input, type /*0:Product, 1:Client*/) =>{
             showFoundClients(cSearcher.searchClient(input.value));
             actAction = 1;
 
-            chooseOption(foundClients[0].client, foundClients[0].ui, 0);
+            chooseOption(foundClients[0], 0);
         }
     }
 
 };
 async function copyBill(selectorOElemento) {
-    chooseOption(null, null, -1, -1);
+    chooseOption(null, -1);
     const elemento = typeof selectorOElemento === 'string' 
         ? document.querySelector(selectorOElemento) 
         : selectorOElemento;
@@ -270,7 +281,7 @@ const clearSelectors = ()=>{
     foundProducts = [];
     foundClients = [];
 
-    chooseOption(null, null, -1);
+    chooseOption(null, -1);
 }
 
 const finishBill = async ()=>{
@@ -287,21 +298,20 @@ const finishBill = async ()=>{
         activeClientSearcher(false);
         activeProductSearcher(false);
 
-        let cash;
         let loopCondition;
         do{
-            let answer = await askPayment(`¿Cuanto va a pagar en efectivo? (Total a pagar: ${getMoneyFormat(billManager.totalPrice)})`);
+            let answer = await numberPrompt.show(`¿Cuanto va a pagar en efectivo? (Total a pagar: ${getMoneyFormat(billManager.totalPrice)})`);
             console.log(answer);
-            cash = parseNumber(answer);
-            loopCondition = cash >= billManager.totalPrice || cash == 0;
+            billManager.cash = parseNumber(answer);
+            loopCondition = billManager.cash >= billManager.totalPrice || billManager.cash == 0;
         } while(!loopCondition);
 
-        if(cash > 0){
-            if(cash <= 1000)
-                cash *= 1000;
+        if(billManager.cash > 0){
+            if(billManager.cash <= 1000)
+                billManager.cash *= 1000;
 
-            cashText.textContent = `Billete para pago: ${getMoneyFormat(cash)}`;
-            changeText.textContent = `Vuelto: ${getMoneyFormat(Math.abs(cash - billManager.totalPrice))}`;
+            cashText.textContent = `Billete para pago: ${getMoneyFormat(billManager.cash)}`;
+            changeText.textContent = `Vuelto: ${getMoneyFormat(Math.abs(billManager.cash - billManager.totalPrice))}`;
 
             extraContainer.hidden = false;
         }
@@ -332,7 +342,7 @@ clientSearcher.addEventListener('input', e => onInputChanged(clientSearcher, 1))
 
 const getMoneyFormat = money => {return `$ ${getNumberFormat(money)}`};
 
-copyBillButton.addEventListener('click', e => copyBill(billsContainer));
+copyBillButton.addEventListener('click', e => copyBill(billContainer));
 startBillButton.addEventListener('click', startNewSell);
 editButton.addEventListener('click', ()=>{
     if(billManager && billManager.chosenRow)
@@ -398,7 +408,7 @@ addEventListener('keydown', e=>{
             else if(chosenOption.index >= 0){
                 if(actAction == 0){
                     console.log(chosenOption.option);
-                    const newProduct = billManager.addProduct(chosenOption.option);
+                    const newProduct = billManager.addProduct(chosenOption);
 
                     if(newProduct.product.price == 0){
                         pSearcher.products.push(newProduct.product);
