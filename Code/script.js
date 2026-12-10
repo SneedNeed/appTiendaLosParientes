@@ -77,9 +77,6 @@ const parseNumber = (text) => {
         const cleaned = text.replace(/[^\d,]/g, "").replace(",", ".");
         return parseFloat(cleaned) || 0;
     }catch(error){
-        if(error instanceof TypeError){
-            console.error(error.message);
-        }
         console.error(error.message)
         return 0;
     }
@@ -113,12 +110,11 @@ const chooseNextOption = (i/*+1 || -1 */, type/*0:Product, 1:Client*/)=>{
 };
 
 const chooseOption = (option, index)=>{
-    console.log(option);
     if(chosenOption.ui)
         chosenOption.ui.removeAttribute('id');
     if(option){
         chosenOption = {
-            name : option.name,
+            name : General.capitalize(option.name),
             option : option.ref,
             ui : option.ui,
             index : index,
@@ -146,22 +142,25 @@ const showFoundProducts = products =>{
                 ref: product, 
                 ui: addFoundObject(product.name, 'possibleProduct possibleOption', productSelecter)
             });
-        else
-            product.options.forEach(option =>
-                foundProducts.push({
-                    name: `${product.name} (${option})`,
-                    ref: product, 
-                    ui: addFoundObject(`${product.name} (${option})`, 'possibleProduct possibleOption', productSelecter)
-                }));
+        else{
+            product.options.forEach(option =>{
+                    foundProducts.push({
+                        name: `${product.name} (${option})`,
+                        ref: product, 
+                        ui: addFoundObject(`${product.name} (${option})`, 'possibleProduct possibleOption', productSelecter)
+                    })
+                }
+            );
+        }
     });
-    if(foundProducts.length == 0){
+    //if(foundProducts.length == 0){
         const product = new Product(productSearcher.value, 0, 0, []);
         foundProducts.push({
+            name: productSearcher.value,
             ref: product,
             ui: addFoundObject(`Crear Producto "${productSearcher.value}"`, 'possibleProduct possibleOption', productSelecter)
         });
-    }
-    console.log(foundProducts);
+    //}
 
 };
 
@@ -407,7 +406,7 @@ addEventListener('keydown', e=>{
             }
             else if(chosenOption.index >= 0){
                 if(actAction == 0){
-                    console.log(chosenOption.option);
+                    console.log(chosenOption);
                     const newProduct = billManager.addProduct(chosenOption);
 
                     if(newProduct.product.price == 0){
@@ -416,7 +415,6 @@ addEventListener('keydown', e=>{
                     }
                     clearSelectors();
                 }else if(actAction == 1){
-                    console.log()
                     if(chosenOption.ui.textContent.startsWith('Crear ')){
                         cSearcher.clients.push(chosenOption.option);
                         DataSaver.saveClientsData(cSearcher.clients);

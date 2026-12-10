@@ -61,7 +61,6 @@ class BillManager{
             ui: {father: product ,name : productName, amountText : productAmount, price : productPrice},
             index: this.products.length
         };*/
-        console.log(row);
         if(this.chosenRow)
             this.chosenRow.ui.father.removeAttribute('id');
         if(this.chosenRow != row && row != null){
@@ -87,7 +86,7 @@ class BillManager{
             this.products[i].ui.father.classList = `product ${i}`;
             this.products[i].index = i;
         }
-        console.log(products);
+        
         this.updateTotalPriceText();
         this.updateProductsCount();
         productSearcher.focus();
@@ -115,7 +114,6 @@ class BillManager{
         this.updateTotalPriceText();
     }
     addProduct(billProduct){
-        console.log(billProduct);
         const product = document.createElement('div');
         product.className = `product ${this.products.length}`;
 
@@ -154,7 +152,12 @@ class BillManager{
         this.chooseRow(actProduct);
         product.addEventListener('dblclick', e=>{e.preventDefault(); this.startEditProductPrice(actProduct, 1)});
 
-        this.startEditProductPrice(actProduct, 0);
+        if(billProduct.option.type != 2){
+            this.startEditProductPrice(actProduct, 0);
+        }else if(billProduct.option.type == 2){
+            actProduct.ui.price.textContent = ''
+            this.startEditProductPrice(actProduct, 1);
+        }
 
         this.updateProductsCount();
         return actProduct;
@@ -162,11 +165,12 @@ class BillManager{
     }
     updateTotalPriceText(){
         this.totalPrice = 0;
-        console.log(this.products);
+        
         this.products.forEach(product => this.totalPrice += product.totalPrice)
         this.totalPriceText.textContent = `$ ${getNumberFormat(this.totalPrice)}`;
     }
     startEditProductPrice(product, editType){//0: Editar cantidad, 1: Editar precio
+        this.lastEditType = editType;
         if(!this.isEditing){
             if(editType == 0){
                 product.ui.amountText.textContent = '';
@@ -212,7 +216,6 @@ class BillManager{
             let amount = parseNumber(this.edittingProduct.ui.amountText.textContent);
             amount = (amount > 0) ? amount : 1;
 
-            console.log(this.edittingProduct);
             this.edittingProduct.amount = amount;
 
             const newPrice = parseNumber(this.edittingProduct.ui.price.textContent);
@@ -221,12 +224,12 @@ class BillManager{
                 `¿Cambiar el precio de ${this.edittingProduct.product.name} a ${newPrice}?\n0: Cambio temporal\n1: Cambio permamente`;
                 if(this.chosenClient)
                     question += 
-                `\n2: Precio especial para cliente`;
+                    `\n2: Precio especial para cliente`;
                 
                 if(this.edittingProduct.product.price == 0){
-                        this.edittingProduct.product.price = newPrice;
-                        DataSaver.saveProductsData(pSearcher.products);
-                }else
+                    this.edittingProduct.product.price = newPrice;
+                    DataSaver.saveProductsData(pSearcher.products);
+                }else if(this.edittingProduct.product.type != 2){
                     switch(parseNumber(prompt(question))){
                         default:
                             this.edittingProduct.product.price = newPrice;
@@ -244,6 +247,9 @@ class BillManager{
                             break;
 
                     }
+                }else if(this.edittingProduct.product.type == 2){
+                    this.edittingProduct.product.price = newPrice;
+                }
 
             }
 
@@ -262,8 +268,13 @@ class BillManager{
 
             this.updateTotalPriceText();
 
-            this.chooseRow(null);
-            productSearcher.focus();
+            if(this.edittingProduct.product.price == 0 && this.lastEditType == 0){
+                this.edittingProduct.ui.price.textContent = '';
+                this.startEditProductPrice(this.edittingProduct, 1);
+            }else{
+                this.chooseRow(null);
+                productSearcher.focus();
+            }
         }
 
     }

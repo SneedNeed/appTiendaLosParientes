@@ -11,6 +11,7 @@
             2: Producto sin precio fijo, siempre se pedira el precio y no se pondra una cantidad determinada
         } */
         this.options = options;//String[]
+        this.words = General.clearString(this.name).split(' ');
     }
     loadData(data){
         this.name = data.name;
@@ -18,6 +19,15 @@
         this.type = data.type;
         this.unit = data.unit;
         this.options = data.options;
+        this.words = General.clearString(this.name).split(' ');
+    }
+    searchWord(wordToSearch){
+        for(const word of this.words){
+            if(word.toLowerCase().startsWith(wordToSearch.toLowerCase())){
+                return true;
+            }
+        };
+        return false;
     }
     toDict = ()=>{
         return {
