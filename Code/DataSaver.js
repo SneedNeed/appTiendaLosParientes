@@ -14,6 +14,16 @@ class DataSaver{
     }
     static saveClientsData = clients /*Client*/=>
         localStorage.setItem('ClientsData', JSON.stringify(clients));
+
+
+    static saveStringClientsData = string =>
+        localStorage.setItem('ClientsData', string);
+
+    static saveStringProductsData = string =>
+        localStorage.setItem('ProductsData', string);
+    
+
+
     static appendBill(bill){
         let registry;
         if(this.contains('BillRegistry')){
@@ -45,13 +55,18 @@ class DataSaver{
     }
     static getProductsData = ()=>{
         const data = localStorage.getItem('ProductsData');
+        const registredNames = new Set([]);
         let result = null;
         if(data){
             const arr = JSON.parse(data);
             result = [];
             for(let i = 0; i < arr.length; i ++){
-                result.push(new Product());
-                result[i].loadData(arr[i]);
+                console.log(registredNames);
+                //if(!registredNames.has(arr[i].name)){
+                    result.push(new Product());
+                    result[i].loadData(arr[i]);
+                    //registredNames.add(arr[i].name);
+                //}
             }
             return result;
         }

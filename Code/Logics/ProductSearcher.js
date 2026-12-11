@@ -22,7 +22,19 @@ class ProductSearcher{
             DataSaver.saveProductsData(this.products);
         }else
             this.products = DataSaver.getProductsData();
+
+        this.updateNames();
     }
+    updateNames(){
+        this.names = new Set([]);
+        this.products.forEach(product => this.names.add(product.name.toLowerCase()));
+    }
+    containsName(name){
+        if(this.names.size != this.products.length)
+            this.updateNames();
+        return this.names.has(name.toLowerCase());
+    }
+
     searchProduct(name /*string*/){
         let result = [];
         this.products.forEach(product=>{

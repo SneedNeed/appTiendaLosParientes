@@ -10,6 +10,7 @@ class General{
             return '';
         }
     }
-    static capitalize = (text) =>
+    static capitalize = (text) =>{
         text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+    }
 }

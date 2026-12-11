@@ -113,8 +113,9 @@ const chooseOption = (option, index)=>{
     if(chosenOption.ui)
         chosenOption.ui.removeAttribute('id');
     if(option){
+        General.capitalize(option.name)
         chosenOption = {
-            name : General.capitalize(option.name),
+            name : option.name,
             option : option.ref,
             ui : option.ui,
             index : index,
@@ -153,14 +154,14 @@ const showFoundProducts = products =>{
             );
         }
     });
-    //if(foundProducts.length == 0){
+    if(!pSearcher.containsName(productSearcher.value)){
         const product = new Product(productSearcher.value, 0, 0, []);
         foundProducts.push({
             name: productSearcher.value,
             ref: product,
             ui: addFoundObject(`Crear Producto "${productSearcher.value}"`, 'possibleProduct possibleOption', productSelecter)
         });
-    //}
+    }
 
 };
 
@@ -169,6 +170,7 @@ const showFoundClients = clients =>{
     foundClients = [];
     clients.forEach(client => {
         foundClients.push({
+            name: client.name,
             ref: client,
             ui: addFoundObject(client.name, 'possibleProduct possibleOption', clientSelecter)
         });
@@ -177,6 +179,7 @@ const showFoundClients = clients =>{
     if(foundClients.length == 0){
         const client = new Client(clientSearcher.value, {});
         foundClients.push({
+            name: clientSearcher.value,
             ref: client,
             ui: addFoundObject(`Crear Cliente "${clientSearcher.value}"`, 'possibleProduct possibleOption', clientSelecter)
         });
@@ -206,15 +209,6 @@ const startNewSell = ()=>{
     }
 
 }
-const printReceipt = () => {
-    const printArea = document.createElement("div");
-    printArea.id = "print-area";
-    printArea.append(document.querySelector(".bill-container").cloneNode(true));
-    document.body.append(printArea);
-
-    window.print();
-    printArea.remove();
-};
 
 
 const onInputChanged = (input, type /*0:Product, 1:Client*/) =>{
@@ -379,6 +373,13 @@ addEventListener('keydown', e=>{
             if(billManager && billManager.chosenRow)
                 billManager.startEditProductPrice(billManager.chosenRow, 0);
             break;
+        case 'F3':
+            e.preventDefault();
+            startNewSell();
+            break;
+        case 'F4':
+            //Espacio para cargar nuevos datos
+            break;
         case 'F5':
             e.preventDefault();
             finishBill();
@@ -386,10 +387,6 @@ addEventListener('keydown', e=>{
         case 'F6':
             e.preventDefault();
             editBill();
-            break;
-        case 'F3':
-            e.preventDefault();
-            startNewSell();
             break;
         case 'F7':
             e.preventDefault();
@@ -406,10 +403,9 @@ addEventListener('keydown', e=>{
             }
             else if(chosenOption.index >= 0){
                 if(actAction == 0){
-                    console.log(chosenOption);
                     const newProduct = billManager.addProduct(chosenOption);
-
-                    if(newProduct.product.price == 0){
+                    console.log(newProduct)
+                    if(!pSearcher.containsName(newProduct.name)){
                         pSearcher.products.push(newProduct.product);
                         DataSaver.saveProductsData(pSearcher.products);
                     }

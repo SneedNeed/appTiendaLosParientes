@@ -41,7 +41,11 @@ class BillManager{
 
         this.productsContainer.addEventListener('click', e=>{
             const billProduct = e.target.closest('.product');
-            if(billProduct && !this.isEditing){
+            console.log(e.target);
+            if(billProduct && e.target.className != 'bill-text product-price'){
+                if(this.isEditing){
+                    this.completeProductEdit();
+                }
                 this.chooseRow(this.products[billProduct.classList[1]]);
             }
         });
@@ -114,6 +118,7 @@ class BillManager{
         this.updateTotalPriceText();
     }
     addProduct(billProduct){
+        
         const product = document.createElement('div');
         product.className = `product ${this.products.length}`;
 
@@ -128,7 +133,7 @@ class BillManager{
         if(this.chosenClient){
             const clientPrice = this.chosenClient.checkException(billProduct.option.name);
             if(clientPrice > 0)
-                billProduct.ref.price = clientPrice;
+                billProduct.option.price = clientPrice;
         }
 
         const productPrice = document.createElement('p');
@@ -153,7 +158,11 @@ class BillManager{
         product.addEventListener('dblclick', e=>{e.preventDefault(); this.startEditProductPrice(actProduct, 1)});
 
         if(billProduct.option.type != 2){
-            this.startEditProductPrice(actProduct, 0);
+            if(billProduct.option.price == 0){
+                actProduct.ui.price.textContent = '';
+                this.startEditProductPrice(actProduct, 1);    
+            }else
+                this.startEditProductPrice(actProduct, 0);
         }else if(billProduct.option.type == 2){
             actProduct.ui.price.textContent = ''
             this.startEditProductPrice(actProduct, 1);
@@ -171,12 +180,15 @@ class BillManager{
     }
     startEditProductPrice(product, editType){//0: Editar cantidad, 1: Editar precio
         this.lastEditType = editType;
+        if(this.isEditing)
+            this.completeProductEdit();
         if(!this.isEditing){
             if(editType == 0){
                 product.ui.amountText.textContent = '';
                 product.ui.amountText.contentEditable = true;
                 product.ui.amountText.focus();
             }else if(editType == 1){
+                product.ui.price.textContent = getMoneyFormat(product.product.price);
                 product.ui.price.contentEditable = true;
                 product.ui.price.focus();
             }
@@ -210,7 +222,7 @@ class BillManager{
         selection.collapse(element.firstChild, position);
     };
 
-    completeProductEdit(){
+    async completeProductEdit(){
         if(this.isEditing){
             this.edittingProduct.ui.price.removeEventListener('input', this.updateNumberFormat);
             let amount = parseNumber(this.edittingProduct.ui.amountText.textContent);
@@ -219,31 +231,30 @@ class BillManager{
             this.edittingProduct.amount = amount;
 
             const newPrice = parseNumber(this.edittingProduct.ui.price.textContent);
-            if(this.edittingProduct.product.price != newPrice){
+            if(this.edittingProduct.product.price != newPrice && this.lastEditType == 1){
                 let question = 
-                `¿Cambiar el precio de ${this.edittingProduct.product.name} a ${newPrice}?\n0: Cambio temporal\n1: Cambio permamente`;
+                `¿Cambiar el precio de ${this.edittingProduct.product.name} a ${newPrice}?
+                \n0: Cambio temporal
+                1: Cambio permamente`;
                 if(this.chosenClient)
                     question += 
-                    `\n2: Precio especial para cliente`;
+                    `
+                    2: Precio especial para cliente`;
                 
                 if(this.edittingProduct.product.price == 0){
                     this.edittingProduct.product.price = newPrice;
                     DataSaver.saveProductsData(pSearcher.products);
                 }else if(this.edittingProduct.product.type != 2){
-                    switch(parseNumber(prompt(question))){
-                        default:
-                            this.edittingProduct.product.price = newPrice;
-                            break;
-                        case 0:
-                            this.edittingProduct.product.price = newPrice;
-                            break;
+                    this.edittingProduct.product.price = newPrice;
+                    switch(parseNumber(await numberPrompt.show(question))){
                         case 1:
-                            this.edittingProduct.product.price = newPrice;
                             DataSaver.saveProductsData(pSearcher.products);
                             break;
                         case 2:
-                            this.chosenClient.addException(this.edittingProduct.product.name, newPrice);
-                            DataSaver.saveClientsData(cSearcher.clients);
+                            if(this.chosenClient){
+                                this.chosenClient.addException(this.edittingProduct.product.name, newPrice);
+                                DataSaver.saveClientsData(cSearcher.clients);
+                            }
                             break;
 
                     }

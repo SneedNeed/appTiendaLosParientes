@@ -1,7 +1,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
-const { exec } = require("child_process");
+const { exec, spawn } = require("child_process");
 
 const config = require("./config");
 const { EscPosBuilder } = require("./EscPosBuilder");
@@ -124,8 +124,19 @@ const serveFile = (response, pathname) => {
   });
 };
 
+const findChrome = () =>
+  [process.env.PROGRAMFILES, process.env["PROGRAMFILES(X86)"], process.env.LOCALAPPDATA]
+    .filter(Boolean)
+    .map((base) => path.join(base, "Google", "Chrome", "Application", "chrome.exe"))
+    .find((chromePath) => fs.existsSync(chromePath));
+
 const openBrowser = () => {
-  if (process.platform === "win32") exec(`start "" "${URL_BASE}"`);
+  if (process.platform !== "win32") return;
+
+  const chromePath = findChrome();
+  if (!chromePath) return exec(`start "" "${URL_BASE}"`);
+
+  spawn(chromePath, [URL_BASE], { detached: true, stdio: "ignore" }).unref();
 };
 
 const server = http.createServer((request, response) => {
