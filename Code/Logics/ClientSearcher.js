@@ -1,18 +1,7 @@
 class ClientSearcher{
     constructor(){
         if(!DataSaver.hasClientsData()){
-            this.clients = [
-                new Client("Maria", {"Salchicha": 1400, "Arroz": 4200}),
-                new Client("Carlos", {}),
-                new Client("Ana", {"Aceite": 11500}),
-                new Client("Pedro", {}),
-                new Client("Lucia", {"Leche": 3500, "Pan": 2800}),
-                new Client("Mateo", {}),
-                new Client("Sofia", {"Queso": 7000}),
-                new Client("David", {}),
-                new Client("Valentina", {"Café": 9000, "Azúcar": 3800}),
-                new Client("Andrés", {})
-            ];
+            this.clients = [];
             DataSaver.saveClientsData(this.clients);
         }else
             this.clients = DataSaver.getClientsData();

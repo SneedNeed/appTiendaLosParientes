@@ -188,7 +188,8 @@ class BillManager{
                 product.ui.amountText.contentEditable = true;
                 product.ui.amountText.focus();
             }else if(editType == 1){
-                product.ui.price.textContent = getMoneyFormat(product.product.price);
+                product.ui.price.textContent = product.product.type == 2 ?
+                getMoneyFormat(0) : getMoneyFormat(product.product.price);
                 product.ui.price.contentEditable = true;
                 product.ui.price.focus();
             }
@@ -243,7 +244,8 @@ class BillManager{
                 
                 if(this.edittingProduct.product.price == 0){
                     this.edittingProduct.product.price = newPrice;
-                    DataSaver.saveProductsData(pSearcher.products);
+                    if(this.edittingProduct.product.type != 2)
+                        DataSaver.saveProductsData(pSearcher.products);
                 }else if(this.edittingProduct.product.type != 2){
                     this.edittingProduct.product.price = newPrice;
                     switch(parseNumber(await numberPrompt.show(question))){

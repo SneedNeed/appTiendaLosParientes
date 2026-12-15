@@ -1,5 +1,5 @@
 
-/*export */class Product{
+class Product{
     constructor(name, price, type, options, unit = ""){
         this.name = name;//String
         this.price = price;//int
