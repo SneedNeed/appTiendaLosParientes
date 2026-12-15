@@ -1,4 +1,5 @@
 
+'use strict'
 
 const dateInput = document.querySelector('.date-filter');
 const billsContainer = document.querySelector('.bills-container');
@@ -99,9 +100,20 @@ const getInputDate = ()=>{
 }
 const searchBillByClient = ()=>{
     if(filter == 3){
+        const inputText = clientInput.value.toLowerCase();
         loadedRegistry.forEach(registry =>{
-            let active = (registry.bill.client == null) || (registry.bill.client.name.toLowerCase().startsWith(clientInput.value.toLowerCase()));
-            registry.ui.hidden = !active;
+            console.log(registry);
+            let active = (registry.bill.client != null) && 
+                (registry.bill.client.name.toLowerCase().startsWith(inputText) || (registry.bill.client.searchName(inputText)));
+
+            console.log(inputText == '')
+            console.log(registry.bill.client == undefined);
+
+            let emptySearcher = registry.bill.client == undefined;
+            if(inputText == '')
+                registry.ui.hidden = !emptySearcher;
+            else
+                registry.ui.hidden = !active;
         });
     }
 }
@@ -111,14 +123,12 @@ const changeFilter = i =>{
     else
         filter = -1;
 
-
     clientInput.value = '';
     clientInputContainer.hidden = (filter != 3);
 
     for(let j = 0; j < filterButtons.length; j ++){
         filterButtons[j].id = (filter == j)? 'filterChosen' : null;
     }
-
 
     loadedRegistry.forEach(registry =>{
         registry.ui.hidden = !checkFilter(registry.bill);
@@ -219,10 +229,22 @@ const loadBills = ()=>{
     console.log(getInputDate());
     loadedRegistry = [];
     try{
-        for(let i = 0; i < DataSaver.getBills()[getInputDate()].length; i ++)
-            appendBill(DataSaver.getBills()[getInputDate()][i], loadedRegistry.length);
+        for(let i = 0; i < DataSaver.getBills()[getInputDate()].length; i ++){
+
+            const actBill = DataSaver.getBills()[getInputDate()][i];
+            
+            if(actBill.client){
+                const foundClient = actBill.client;
+                console.log(actBill);
+                actBill.client = new Client(foundClient.name, foundClient.exceptions)//new Client(foundClient.name, foundClient.exceptions);
+                //actBill.client.LoadClient(actBill.client);
+            }
+
+            appendBill(actBill, loadedRegistry.length);
+        }
     }catch(error){
         billsContainer.innerHTML = `<h2>No se ha encontrado ninguna factura en la fecha ${getInputDate()}</h2>`
+        console.error(error.message);
     }
 }
 loadBills();

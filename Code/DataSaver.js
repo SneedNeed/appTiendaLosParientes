@@ -41,8 +41,6 @@ class DataSaver{
     }
     static SetBillPay(date, index, pay){
         const bills = this.getBills();
-        console.log(bills[date]);
-        console.log(index);
         bills[date][index].paid = pay;
         localStorage.setItem('BillRegistry', JSON.stringify(bills));
     }
@@ -61,7 +59,6 @@ class DataSaver{
             const arr = JSON.parse(data);
             result = [];
             for(let i = 0; i < arr.length; i ++){
-                console.log(registredNames);
                 //if(!registredNames.has(arr[i].name)){
                     result.push(new Product());
                     result[i].loadData(arr[i]);

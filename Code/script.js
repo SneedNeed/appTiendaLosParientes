@@ -405,7 +405,7 @@ addEventListener('keydown', e=>{
                 if(actAction == 0){
                     const newProduct = billManager.addProduct(chosenOption);
                     console.log(newProduct)
-                    if(!pSearcher.containsName(newProduct.name)){
+                    if(!pSearcher.containsName(newProduct.product.name)){
                         pSearcher.products.push(newProduct.product);
                         DataSaver.saveProductsData(pSearcher.products);
                     }

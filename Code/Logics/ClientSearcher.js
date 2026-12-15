@@ -24,7 +24,7 @@ class ClientSearcher{
     searchClient(name /*string*/){
         let result = [];
         this.clients.forEach(client=>{
-            if(client.name.toLowerCase().startsWith(name.toLowerCase()))
+            if(client.name.toLowerCase().startsWith(name.toLowerCase()) || client.searchName(name))
                 result.push(client);
         });
         return result;
