@@ -321,7 +321,8 @@ input[type="checkbox"]:disabled + label {
 }
 
 .product {
-    min-height: 32px;
+    min-height: 18px;
+    height: 32x;
     border-radius: 8px;
     cursor: pointer;
     transition: background-color .12s, box-shadow .12s;
