@@ -41,6 +41,10 @@ class EscPosBuilder {
     return this.#command(0x1b, 0x21, enabled ? 0x20 : 0x00);
   }
 
+  setBold(enabled) {
+    return this.#command(0x1b, 0x45, enabled ? 1 : 0);
+  }
+
   text(value) {
     for (const char of sanitize(value)) {
       this.#bytes.push(PC850[char] ?? char.charCodeAt(0));

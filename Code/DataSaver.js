@@ -69,6 +69,18 @@ class DataSaver{
         }
         return result;
     }
+    static setRegistryToEdit(dict){
+        localStorage.setItem('RegistryToEdit', JSON.stringify(dict));
+    }
+    static deleteRegistryToEdit(){
+        localStorage.removeItem('RegistryToEdit')
+    }
+    static containsRegistryToEdit(){
+        return localStorage.getItem('RegistryToEdit') != null;
+    }
+    static getRegistryToEdit(){
+        return JSON.parse(localStorage.getItem('RegistryToEdit'));
+    }
     static getClientsData = ()=>{
         const data = localStorage.getItem('ClientsData');
         let result = null;

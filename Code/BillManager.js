@@ -19,6 +19,7 @@ class BillManager{
         this.total = 0;
         this.productsContainer.innerHTML = '';
         this.cash = 0;
+        this.customBill = false;
 
         const date = new Date();
         this.date = {
@@ -41,7 +42,7 @@ class BillManager{
 
         this.productsContainer.addEventListener('click', e=>{
             const billProduct = e.target.closest('.product');
-            console.log(e.target);
+            
             if(billProduct && e.target.className != 'bill-text product-price'){
                 if(this.isEditing){
                     this.completeProductEdit();
@@ -58,6 +59,7 @@ class BillManager{
         this.chooseRow(null);
     }
     chooseRow(row){
+        clearSelectors();
         /*{
             product: billProduct,
             amount: 1,
@@ -118,7 +120,6 @@ class BillManager{
         this.updateTotalPriceText();
     }
     addProduct(billProduct){
-        
         const product = document.createElement('div');
         product.className = `product ${this.products.length}`;
 
@@ -146,7 +147,8 @@ class BillManager{
 
         const actProduct = {
             name: billProduct.name,
-            product: billProduct.option,
+            product: new Product(billProduct.option.name, billProduct.option.price, billProduct.option.type, billProduct.option.options),
+            productRef: billProduct.option,
             amount: 1,
             totalPrice: 0,
             ui: {father: product ,name : productName, amountText : productAmount, price : productPrice},
@@ -157,15 +159,20 @@ class BillManager{
         this.chooseRow(actProduct);
         product.addEventListener('dblclick', e=>{e.preventDefault(); this.startEditProductPrice(actProduct, 1)});
 
-        if(billProduct.option.type != 2){
-            if(billProduct.option.price == 0){
-                actProduct.ui.price.textContent = '';
-                this.startEditProductPrice(actProduct, 1);    
-            }else
-                this.startEditProductPrice(actProduct, 0);
-        }else if(billProduct.option.type == 2){
-            actProduct.ui.price.textContent = ''
+        if(this.customBill){
+            actProduct.ui.price.textContent = '';
             this.startEditProductPrice(actProduct, 1);
+        }else{
+            if(billProduct.option.type != 2){
+                if(billProduct.option.price == 0){
+                    actProduct.ui.price.textContent = '';
+                    this.startEditProductPrice(actProduct, 1);    
+                }else
+                    this.startEditProductPrice(actProduct, 0);
+            }else if(billProduct.option.type == 2){
+                actProduct.ui.price.textContent = ''
+                this.startEditProductPrice(actProduct, 1);
+            }
         }
 
         this.updateProductsCount();
@@ -188,8 +195,8 @@ class BillManager{
                 product.ui.amountText.contentEditable = true;
                 product.ui.amountText.focus();
             }else if(editType == 1){
-                product.ui.price.textContent = product.product.type == 2 ?
-                getMoneyFormat(0) : getMoneyFormat(product.product.price);
+                product.ui.price.textContent = '';/*product.product.type == 2 ?
+                getMoneyFormat(0) : getMoneyFormat(product.product.price);*/
                 product.ui.price.contentEditable = true;
                 product.ui.price.focus();
             }
@@ -232,7 +239,10 @@ class BillManager{
             this.edittingProduct.amount = amount;
 
             const newPrice = parseNumber(this.edittingProduct.ui.price.textContent);
-            if(this.edittingProduct.product.price != newPrice && this.lastEditType == 1){
+            if(this.customBill){
+                console.log(this.edittingProduct);
+                this.edittingProduct.product.price = newPrice;
+            }else if(this.edittingProduct.product.price != newPrice && this.lastEditType == 1){
                 let question = 
                 `¿Cambiar el precio de ${this.edittingProduct.product.name} a ${newPrice}?
                 \n0: Cambio temporal
@@ -244,12 +254,15 @@ class BillManager{
                 
                 if(this.edittingProduct.product.price == 0){
                     this.edittingProduct.product.price = newPrice;
-                    if(this.edittingProduct.product.type != 2)
+                    if(this.edittingProduct.product.type != 2){
+                        this.edittingProduct.productRef.price = newPrice;
                         DataSaver.saveProductsData(pSearcher.products);
+                    }
                 }else if(this.edittingProduct.product.type != 2){
                     this.edittingProduct.product.price = newPrice;
                     switch(parseNumber(await numberPrompt.show(question))){
                         case 1:
+                            this.edittingProduct.productRef.price = newPrice;
                             DataSaver.saveProductsData(pSearcher.products);
                             break;
                         case 2:

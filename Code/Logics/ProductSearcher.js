@@ -729,6 +729,9 @@ class ProductSearcher{
             DataSaver.saveProductsData(this.products);
         }else
             this.products = DataSaver.getProductsData();
+        
+        
+            this.products = General.mergeSortByNameLength(this.products);
 
         this.updateNames();
     }

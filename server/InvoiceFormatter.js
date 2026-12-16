@@ -3,6 +3,8 @@ const { EscPosBuilder, Alignment } = require("./EscPosBuilder");
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 const NAME_WIDTH = 20;
+const NAME_TEXT_WIDTH = NAME_WIDTH - 1;
+const CONTINUATION_INDENT = "  ";
 const QUANTITY_WIDTH = 5;
 const UNIT_WIDTH = 10;
 const TOTAL_WIDTH = 13;
@@ -18,11 +20,37 @@ const formatDate = (date) => {
 
 const formatPrice = (value) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
+const centered = (text, width) =>
+  " ".repeat(Math.floor((width - text.length) / 2)) + text;
+
 const row = (name, quantity, unit, total) =>
   name.padEnd(NAME_WIDTH) +
   String(quantity).padStart(QUANTITY_WIDTH) +
   String(unit).padStart(UNIT_WIDTH) +
   String(total).padStart(TOTAL_WIDTH);
+
+const wrapName = (name, width) => {
+  const lines = [];
+  let current = "";
+  for (let word of name.split(/\s+/)) {
+    while (word.length > width) {
+      if (current) {
+        lines.push(current);
+        current = "";
+      }
+      lines.push(word.slice(0, width));
+      word = word.slice(width);
+    }
+    if (!current) current = word;
+    else if (current.length + 1 + word.length <= width) current += ` ${word}`;
+    else {
+      lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+};
 
 class InvoiceFormatter {
   #store;
@@ -41,7 +69,9 @@ class InvoiceFormatter {
       .line(`Fecha de venta: ${formatDate(date)}`)
       .line(`Cliente: ${client}`)
       .line()
-      .line(row("PRODUCTO", "CANT", "V.UNIT", "TOTAL"));
+      .setBold(true)
+      .line(row(centered("PRODUCTO", NAME_WIDTH), "CANT", "V.UNIT", "TOTAL"))
+      .setBold(false);
 
     let total = 0;
     for (const item of items) {
@@ -73,10 +103,10 @@ class InvoiceFormatter {
   #itemRow(builder, { name, quantity = 1, unitPrice, total }) {
     const cleanName = name.normalize("NFC").trim();
     const unit = unitPrice ?? (quantity > 0 ? Math.round(total / quantity) : total);
-    const fits = cleanName.length < NAME_WIDTH;
+    const [first = "", ...rest] = wrapName(cleanName, NAME_TEXT_WIDTH);
 
-    if (!fits) builder.line(cleanName);
-    builder.line(row(fits ? cleanName : "", quantity, formatPrice(unit), formatPrice(total)));
+    builder.line(row(first, quantity, formatPrice(unit), formatPrice(total)));
+    rest.forEach((part) => builder.line(CONTINUATION_INDENT + part));
   }
 
   #header(builder) {

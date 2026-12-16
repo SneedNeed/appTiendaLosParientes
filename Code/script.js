@@ -17,6 +17,7 @@ const extraContainer = document.querySelector('.extra-container');
 const cashText = document.querySelector('.cash-text');
 const changeText = document.querySelector('.change-text');
 
+const customBillButton = document.querySelector('.customBillButton');
 
 //Buttons
 const startBillButton = document.querySelector('.start-button');
@@ -136,31 +137,69 @@ const chooseOption = (option, index)=>{
 let foundProducts = [];//FoundProduct[]
 const showFoundProducts = products =>{
     foundProducts = [];
+    let index = 0;
     products.forEach(product => {
-        if(product.options.length == 0)
-            foundProducts.push({
+        if(product.options.length == 0){
+            const op = {
                 name: product.name,
                 ref: product, 
                 ui: addFoundObject(product.name, 'possibleProduct possibleOption', productSelecter)
-            });
-        else{
+            };
+            /*{
+                name : option.name,
+                option : option.ref,
+                ui : option.ui,
+                index : index,
+            }*/
+            op.ui.addEventListener('click', ()=>
+                chooseProduct({
+                    name: op.name, 
+                    option: op.ref, 
+                    ui: op.ui, 
+                    index: index
+                })
+            );
+
+            foundProducts.push(op);
+        }else{
             product.options.forEach(option =>{
-                    foundProducts.push({
+                    const op = {
                         name: `${product.name} (${option})`,
                         ref: product, 
                         ui: addFoundObject(`${product.name} (${option})`, 'possibleProduct possibleOption', productSelecter)
-                    })
+                    };
+                    op.ui.addEventListener('click', ()=>
+                        chooseProduct({
+                            name: op.name, 
+                            option: op.ref, 
+                            ui: op.ui, 
+                            index: index
+                        })
+                    );
+                    foundProducts.push(op)
                 }
             );
         }
+        index ++;
+        
     });
     if(!pSearcher.containsName(productSearcher.value)){
         const product = new Product(productSearcher.value, 0, 0, []);
-        foundProducts.push({
+        const option = {
             name: productSearcher.value,
             ref: product,
             ui: addFoundObject(`Crear Producto "${productSearcher.value}"`, 'possibleProduct possibleOption', productSelecter)
-        });
+        }
+        option.ui.addEventListener('click', ()=>
+            chooseProduct({
+                name: option.name, 
+                option: option.ref, 
+                ui: option.ui, 
+                index: index
+            })
+            
+        );
+        foundProducts.push(option);
     }
 
 };
@@ -168,32 +207,63 @@ const showFoundProducts = products =>{
 let foundClients = []//Client
 const showFoundClients = clients =>{
     foundClients = [];
+    let index = 0;
     clients.forEach(client => {
-        foundClients.push({
+        const option = {
             name: client.name,
             ref: client,
             ui: addFoundObject(client.name, 'possibleProduct possibleOption', clientSelecter)
-        });
+        }
+        option.ui.addEventListener('click', ()=>
+            chooseClient({
+                name: option.name, 
+                option: option.ref, 
+                ui: option.ui, 
+                index: index
+            })
+        );
+        foundClients.push(option);
+        index ++;
     });
 
     if(foundClients.length == 0){
         const client = new Client(clientSearcher.value, {});
-        foundClients.push({
+        const option = {
             name: clientSearcher.value,
             ref: client,
             ui: addFoundObject(`Crear Cliente "${clientSearcher.value}"`, 'possibleProduct possibleOption', clientSelecter)
-        });
+        }
+        option.ui.addEventListener('click', ()=>
+            chooseClient({
+                name: option.name, 
+                option: option.ref, 
+                ui: option.ui, 
+                index: index
+            })
+        );
+        foundClients.push(option);
     }
 }
+const updateSaleNumByDate = ()=>{
+    let bills = DataSaver.getBills();
+    const actDateString = `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`;
+    if(actDateString in bills){
+        saleNum = bills[actDateString].length;
+    }
+    billId.textContent = saleNum;
+    return saleNum;
+}
 
-const startNewSell = ()=>{
-    if(billManager == null || !billManager.active){
+const startNewSell = saveLastBill=>{
+    //if(billManager == null || !billManager.active){
         activeEditBillButton(false);
-        if(billManager != null){
+        
+        if(saveLastBill && billManager != null && billManager.totalPrice > 0){
             DataSaver.appendBill(billManager.toDict());
         }
 
-        billId.textContent = ++saleNum;
+
+        billId.textContent = updateSaleNumByDate() + 1;
         billManager = new BillManager();
 
         extraContainer.hidden = true;
@@ -206,7 +276,7 @@ const startNewSell = ()=>{
 
         productSearcher.focus();
 
-    }
+    //}
 
 }
 
@@ -266,16 +336,6 @@ async function copyBill(selectorOElemento) {
         console.error("Ocurrió un error al intentar copiar la imagen:", error);
     }
 }
-const clearSelectors = ()=>{
-    productSelecter.innerHTML = '';
-    productSearcher.value = '';
-    clientSelecter.innerHTML = '';
-    clientSearcher.value = '';
-    foundProducts = [];
-    foundClients = [];
-
-    chooseOption(null, -1);
-}
 
 const finishBill = async ()=>{
     if(billManager != null && billManager.active){
@@ -294,7 +354,7 @@ const finishBill = async ()=>{
         let loopCondition;
         do{
             let answer = await numberPrompt.show(`¿Cuanto va a pagar en efectivo? (Total a pagar: ${getMoneyFormat(billManager.totalPrice)})`);
-            console.log(answer);
+
             billManager.cash = parseNumber(answer);
             loopCondition = billManager.cash >= billManager.totalPrice || billManager.cash == 0;
         } while(!loopCondition);
@@ -310,6 +370,8 @@ const finishBill = async ()=>{
         }
             
     }
+    if(DataSaver.containsRegistryToEdit())
+        DataSaver.deleteRegistryToEdit();
 }
 const editBill = ()=>{
     if(billManager && !billManager.active){
@@ -326,8 +388,6 @@ const editBill = ()=>{
         productSearcher.focus();
     }
 }
-productSearcher.addEventListener('blur', clearSelectors);
-clientSearcher.addEventListener('blur', clearSelectors);
 
 productSearcher.addEventListener('input', e => onInputChanged(productSearcher, 0));
 clientSearcher.addEventListener('input', e => onInputChanged(clientSearcher, 1));
@@ -336,7 +396,10 @@ clientSearcher.addEventListener('input', e => onInputChanged(clientSearcher, 1))
 const getMoneyFormat = money => {return `$ ${getNumberFormat(money)}`};
 
 copyBillButton.addEventListener('click', e => copyBill(billContainer));
-startBillButton.addEventListener('click', startNewSell);
+startBillButton.addEventListener('click', ()=> {
+    if(billManager == null || !billManager.active) 
+        startNewSell(true);
+});
 editButton.addEventListener('click', ()=>{
     if(billManager && billManager.chosenRow)
         billManager.startEditProductPrice(billManager.chosenRow, 0);
@@ -350,8 +413,47 @@ editBillButton.addEventListener('click', editBill);
 printBillButton.addEventListener('click', e=>{
     if (!e.repeat) printCurrentInvoice();
 });
+const chooseProduct = chosenOption =>{
+    /*{
+        name : option.name,
+        option : option.ref,
+        ui : option.ui,
+        index : index,
+    }*/
+    const newProduct = billManager.addProduct(chosenOption);
+    
+    if(!pSearcher.containsName(newProduct.product.name)){
+        pSearcher.products.push(newProduct.product);
+        DataSaver.saveProductsData(pSearcher.products);
+    }
+    clearSelectors();
+}
+const chooseClient = chosenOption =>{
+    if(chosenOption.ui.textContent.startsWith('Crear ')){
+        cSearcher.clients.push(chosenOption.option);
+        DataSaver.saveClientsData(cSearcher.clients);
+    }
+    console.log(chosenOption.option);
+    billManager.chooseClient(chosenOption.option);
+    clearSelectors();
+    productSearcher.focus();
+}
 
+const clearSelectors = ()=>{
+    productSelecter.innerHTML = '';
+    productSearcher.value = '';
+    clientSelecter.innerHTML = '';
+    clientSearcher.value = '';
+    foundProducts = [];
+    foundClients = [];
 
+    chooseOption(null, -1);
+}
+customBillButton.addEventListener('change', e=>{
+    if(billManager){
+        billManager.customBill = e.target.checked;
+    }
+})
 addEventListener('keydown', e=>{
     switch(e.key){
         case 'ArrowDown':
@@ -375,7 +477,8 @@ addEventListener('keydown', e=>{
             break;
         case 'F3':
             e.preventDefault();
-            startNewSell();
+            if(billManager == null || !billManager.active)
+                startNewSell(true);
             break;
         case 'F4':
             //Espacio para cargar nuevos datos
@@ -403,24 +506,40 @@ addEventListener('keydown', e=>{
             }
             else if(chosenOption.index >= 0){
                 if(actAction == 0){
-                    const newProduct = billManager.addProduct(chosenOption);
-                    console.log(newProduct)
-                    if(!pSearcher.containsName(newProduct.product.name)){
-                        pSearcher.products.push(newProduct.product);
-                        DataSaver.saveProductsData(pSearcher.products);
-                    }
-                    clearSelectors();
+                    chooseProduct(chosenOption);
                 }else if(actAction == 1){
-                    if(chosenOption.ui.textContent.startsWith('Crear ')){
-                        cSearcher.clients.push(chosenOption.option);
-                        DataSaver.saveClientsData(cSearcher.clients);
-                    }
-                    billManager.chooseClient(chosenOption.option);
-                    clearSelectors();
-                    productSearcher.focus();
+                    chooseClient(chosenOption);
                 }
             }
             break;
+    }
+});
+productSearcher.addEventListener('click', clearSelectors);
+clientSearcher.addEventListener('click', clearSelectors);
+
+window.addEventListener("storage", ()=>{
+    if(DataSaver.containsRegistryToEdit()){
+        const registry = DataSaver.getRegistryToEdit();
+        
+        startNewSell(false);
+        if(registry.client){
+            const adaptedClient = new Client(registry.client.name, registry.client.exceptions);
+            registry.client = adaptedClient;
+            billManager.chooseClient(registry.client);
+        }
+
+        registry.products.forEach(product =>{
+            const adaptedProduct = new Product(product.productName, product.singularPrice, 2, []);
+            const actProduct = billManager.addProduct({
+                name: product.productName,
+                option: adaptedProduct
+            });
+            
+            actProduct.ui.amountText.textContent = product.amount;
+            actProduct.ui.price.textContent = actProduct.product.price;
+            billManager.completeProductEdit();
+        })
+        DataSaver.deleteRegistryToEdit();
     }
 });
 
@@ -434,3 +553,5 @@ activeCopyBillButton(false);
 
 activeProductSearcher(false);
 activeClientSearcher(false);
+
+updateSaleNumByDate();
