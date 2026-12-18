@@ -25,6 +25,7 @@ const endBillButton = document.querySelector('.finish-button');
 const editBillButton = document.querySelector('.editBill-button');
 
 const editButton = document.querySelector('.edit-button');
+const editPriceButton = document.querySelector('.editPrice-button');
 const deleteButton = document.querySelector('.delete-button');
 
 const cancelButton = document.querySelector('.cancel-button');
@@ -37,7 +38,9 @@ const billContainer = document.querySelector('.bill-container');
 
 //Buttons
 
-const activeEditButton = active => editButton.disabled = !active;
+const activeEditButton = active =>
+    {editButton.disabled = !active; editPriceButton.disabled = !active};
+
 const activeDeleteButton = active => deleteButton.disabled = !active;
 const activeStartSaleButton = active => startBillButton.disabled = !active;
 const activeFinishSaleButton = active => endBillButton.disabled = !active;
@@ -404,6 +407,10 @@ editButton.addEventListener('click', ()=>{
     if(billManager && billManager.chosenRow)
         billManager.startEditProductPrice(billManager.chosenRow, 0);
 });
+editPriceButton.addEventListener('click', ()=>{
+    if(billManager && billManager.chosenRow)
+        billManager.startEditProductPrice(billManager.chosenRow, 1);
+})
 deleteButton.addEventListener('click', ()=> billManager.deleteChosenRow());
 
 endBillButton.addEventListener('click', finishBill);
@@ -481,7 +488,9 @@ addEventListener('keydown', e=>{
                 startNewSell(true);
             break;
         case 'F4':
-            //Espacio para cargar nuevos datos
+            e.preventDefault();
+            if(billManager && billManager.chosenRow)
+                billManager.startEditProductPrice(billManager.chosenRow, 1);
             break;
         case 'F5':
             e.preventDefault();

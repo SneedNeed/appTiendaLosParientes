@@ -40,16 +40,16 @@ class BillManager{
         this.billClient.textContent = '';
         this.totalPriceText.textContent = getMoneyFormat(0);
 
-        this.productsContainer.addEventListener('click', e=>{
+        /*this.productsContainer.addEventListener('click', e=>{
             const billProduct = e.target.closest('.product');
             
-            if(billProduct && e.target.className != 'bill-text product-price'){
+            if(billProduct){
                 if(this.isEditing){
                     this.completeProductEdit();
                 }
                 this.chooseRow(this.products[billProduct.classList[1]]);
             }
-        });
+        });*/
     }
     finishBill(){
         this.active = false;
@@ -59,6 +59,8 @@ class BillManager{
         this.chooseRow(null);
     }
     chooseRow(row){
+        //console.log('Se llamo a elegir nueva fila');
+        //console.log(this.chosenRow);
         clearSelectors();
         /*{
             product: billProduct,
@@ -155,9 +157,11 @@ class BillManager{
             index: this.products.length
         };
 
+        actProduct.ui.father.addEventListener('click', ()=> this.chooseRow(actProduct));
+
         this.products.push(actProduct);
         this.chooseRow(actProduct);
-        product.addEventListener('dblclick', e=>{e.preventDefault(); this.startEditProductPrice(actProduct, 1)});
+        //product.addEventListener('dblclick', e=>{e.preventDefault(); this.startEditProductPrice(actProduct, 1)});
 
         if(this.customBill){
             actProduct.ui.price.textContent = '';
