@@ -1,10 +1,10 @@
 
 class Product{
-    constructor(name, price, type, options, unit = ""){
+    constructor(name, price, type, options, priority = 0){
         this.name = name;//String
         this.price = price;//int
         this.type = type;//int 
-        this.unit = unit, //string
+        this.priority = priority, //int
         /*{
             0: Producto normal, un precio fijo y una cantidad de ellos
             1: Producto con precio fijo, pero tomado por una unidad que se debera describir
@@ -17,7 +17,7 @@ class Product{
         this.name = data.name;
         this.price = data.price;
         this.type = data.type;
-        this.unit = data.unit;
+        this.priority = data.priority ?? 0;
         this.options = data.options;
         this.words = General.clearString(this.name).split(' ');
     }
@@ -27,6 +27,13 @@ class Product{
                 return true;
             }
         };
+        return false;
+    }
+    searchOption(opt){
+        for(const op of this.options){
+            if(op.toLowerCase().startsWith(opt.toLowerCase()))
+                return true;
+        }
         return false;
     }
     toDict = ()=>{

@@ -460,6 +460,7 @@ customBillButton.addEventListener('change', e=>{
     if(billManager){
         billManager.customBill = e.target.checked;
     }
+    productSearcher.focus();
 })
 addEventListener('keydown', e=>{
     switch(e.key){
