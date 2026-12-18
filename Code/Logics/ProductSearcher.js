@@ -778,25 +778,6 @@ class ProductSearcher{
             this.updateNames();
         return this.names.has(name.toLowerCase());
     }
-    orderByPriority(foundProducts){
-        const ordered = [];
-        const priorities = {};
-        const registredPriorities  = new SortedIntList();
-
-        foundProducts.forEach(product =>{
-            const priority = product.priority;
-            registredPriorities.insert(priority);
-
-            if(priority in priorities)
-                priorities[priority].push(product);
-            else
-                priorities[priority] = [product];
-        });
-
-        console.log(priorities);
-
-        return ordered;
-    }
     searchProduct(name /*string*/){
         let result = [];
         this.products.forEach(product=>{

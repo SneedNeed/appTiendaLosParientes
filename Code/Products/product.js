@@ -4,7 +4,7 @@ class Product{
         this.name = name;//String
         this.price = price;//int
         this.type = type;//int 
-        this.priority = priority, //int
+        this.priority = priority; //int
         /*{
             0: Producto normal, un precio fijo y una cantidad de ellos
             1: Producto con precio fijo, pero tomado por una unidad que se debera describir
