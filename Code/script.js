@@ -18,6 +18,7 @@ const cashText = document.querySelector('.cash-text');
 const changeText = document.querySelector('.change-text');
 
 const customBillButton = document.querySelector('.customBillButton');
+const sumBillButton = document.querySelector('.billSumButton');
 
 //Buttons
 const startBillButton = document.querySelector('.start-button');
@@ -63,10 +64,12 @@ const pSearcher = new ProductSearcher();
 const cSearcher = new ClientSearcher();
 
 let billActive = false;
+let sumBills = false;
 
 let saleNum = 0;
 
 const numberPrompt = new NumberPrompt();
+const optionPrompt = new OptionPrompt();
 
 const addFoundObject = (content, className, father) =>{
     const p = document.createElement('p');
@@ -259,6 +262,7 @@ const updateSaleNumByDate = ()=>{
 
 const startNewSell = saveLastBill=>{
     //if(billManager == null || !billManager.active){
+        sumBillButton.disabled = true;
         activeEditBillButton(false);
         
         if(saveLastBill && billManager != null && billManager.totalPrice > 0){
@@ -267,7 +271,7 @@ const startNewSell = saveLastBill=>{
 
 
         billId.textContent = updateSaleNumByDate() + 1;
-        billManager = new BillManager();
+        billManager = new BillManager(sumBills);
 
         extraContainer.hidden = true;
         activeStartSaleButton(false);
@@ -277,7 +281,8 @@ const startNewSell = saveLastBill=>{
         activeProductSearcher(true);
         activeClientSearcher(true);
 
-        productSearcher.focus();
+        if(!sumBills)
+            productSearcher.focus();
 
     //}
 
@@ -462,6 +467,9 @@ customBillButton.addEventListener('change', e=>{
     }
     productSearcher.focus();
 })
+sumBillButton.addEventListener('change', e=>{
+    sumBills = e.target.checked;
+})
 addEventListener('keydown', e=>{
     switch(e.key){
         case 'ArrowDown':
@@ -527,7 +535,7 @@ addEventListener('keydown', e=>{
 productSearcher.addEventListener('click', clearSelectors);
 clientSearcher.addEventListener('click', clearSelectors);
 
-window.addEventListener("storage", ()=>{
+window.addEventListener("storage", e =>{
     if(DataSaver.containsRegistryToEdit()){
         const registry = DataSaver.getRegistryToEdit();
         
@@ -551,6 +559,11 @@ window.addEventListener("storage", ()=>{
         })
         DataSaver.deleteRegistryToEdit();
     }
+
+    if(e.key !== "ProductsData" || !e.newValue) return;
+
+    pSearcher.products = General.mergeSortByNameLength(DataSaver.getProductsData());
+    pSearcher.updateNames();
 });
 
 activeStartSaleButton(true);

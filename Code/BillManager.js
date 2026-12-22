@@ -13,7 +13,9 @@ class BillManager{
     edittingProduct;
     active = false;
 
-    constructor(){
+    constructor(sumBill){
+        this.sumBill = sumBill;
+
         this.active = true;
         this.products = [];
         this.total = 0;
@@ -40,6 +42,7 @@ class BillManager{
         this.billClient.textContent = '';
         this.totalPriceText.textContent = getMoneyFormat(0);
 
+        this.addBillToSum();
         /*this.productsContainer.addEventListener('click', e=>{
             const billProduct = e.target.closest('.product');
             
@@ -51,16 +54,29 @@ class BillManager{
             }
         });*/
     }
+    addBillToSum(){
+        if(this.sumBill){
+            const billName = `Factura ${this.products.length + 1}`;
+            const actBill = this.addProduct({
+                name: billName,
+                option: new Product(billName, 0, 2, [])
+            });
+            
+            //this.startEditProductPrice(actBill, 1);
+            actBill.ui.price.focus();
+        }
+    }
     finishBill(){
         this.active = false;
         if(this.chosenRow){
             this.completeProductEdit();
         }
         this.chooseRow(null);
+        this.clearBillProducts();
+        sumBillButton.disabled = false;
+        sumBillButton.checked = false;
     }
     chooseRow(row){
-        //console.log('Se llamo a elegir nueva fila');
-        //console.log(this.chosenRow);
         clearSelectors();
         /*{
             product: billProduct,
@@ -78,7 +94,11 @@ class BillManager{
             this.chosenRow = null;
         
         activeDeleteButton(this.chosenRow);
-        activeEditButton(this.chosenRow);
+        
+        if(this.sumBill)
+            activeEditButton(false);
+        else
+            activeEditButton(this.chosenRow);
     }
     deleteChosenRow(){
         if(this.chosenRow){
@@ -90,14 +110,37 @@ class BillManager{
             this.products.splice(this.chosenRow.index, 1);
         }
         this.chooseRow(null);
+
         for(let i = 0; i < this.products.length; i ++){
             this.products[i].ui.father.classList = `product ${i}`;
             this.products[i].index = i;
+            if(this.sumBill){
+                const billName = `Factura ${i + 1}`;
+                this.products[i].name = billName;
+                this.products[i].product.name = billName;
+                this.products[i].ui.name.textContent = billName;
+            }
         }
         
         this.updateTotalPriceText();
         this.updateProductsCount();
-        productSearcher.focus();
+        
+        if(this.sumBill && this.active){
+            const last = this.products[this.products.length - 1];
+            if(last && last.totalPrice <= 0)
+                this.startEditProductPrice(last, 1);
+            else
+                this.addBillToSum();
+        }else
+            productSearcher.focus();
+    }
+    clearBillProducts(){
+        [...this.products].forEach(product =>{
+            if(product.totalPrice <= 0){
+                this.chooseRow(product);
+                this.deleteChosenRow();
+            }
+        })
     }
     chooseClient(client){
         this.chosenClient = client;
@@ -122,6 +165,10 @@ class BillManager{
         this.updateTotalPriceText();
     }
     addProduct(billProduct){
+        /*{
+            name : option.name,
+            option : option.ref
+        }*/
         const product = document.createElement('div');
         product.className = `product ${this.products.length}`;
 
@@ -247,14 +294,10 @@ class BillManager{
                 console.log(this.edittingProduct);
                 this.edittingProduct.product.price = newPrice;
             }else if(this.edittingProduct.product.price != newPrice && this.lastEditType == 1){
-                let question = 
-                `¿Cambiar el precio de ${this.edittingProduct.product.name} a ${newPrice}?
-                \n0: Cambio temporal
-                1: Cambio permamente`;
-                if(this.chosenClient)
-                    question += 
-                    `
-                    2: Precio especial para cliente`;
+                const question = 
+                `¿Cambiar el precio de ${this.edittingProduct.product.name} a ${newPrice}?`;
+                
+                const clientOption = this.chosenClient ? `2: Precio especial para cliente` : null;
                 
                 if(this.edittingProduct.product.price == 0){
                     this.edittingProduct.product.price = newPrice;
@@ -264,7 +307,8 @@ class BillManager{
                     }
                 }else if(this.edittingProduct.product.type != 2){
                     this.edittingProduct.product.price = newPrice;
-                    switch(parseNumber(await numberPrompt.show(question))){
+                    
+                    switch(await optionPrompt.show(question, 'Cambio Temporal', 'Cambio Permanente', clientOption)){
                         case 1:
                             this.edittingProduct.productRef.price = newPrice;
                             DataSaver.saveProductsData(pSearcher.products);
@@ -304,6 +348,9 @@ class BillManager{
             }else{
                 this.chooseRow(null);
                 productSearcher.focus();
+                
+                if(this.sumBill && this.active)
+                    this.addBillToSum();
             }
         }
 

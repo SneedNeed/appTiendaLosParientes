@@ -10,7 +10,7 @@ class Product{
             1: Producto con precio fijo, pero tomado por una unidad que se debera describir
             2: Producto sin precio fijo, siempre se pedira el precio y no se pondra una cantidad determinada
         } */
-        this.options = options;//String[]
+        this.options = options ?? [];//String[]
         this.words = General.clearString(this.name).split(' ');
     }
     loadData(data){
@@ -18,7 +18,7 @@ class Product{
         this.price = data.price;
         this.type = data.type;
         this.priority = data.priority ?? 0;
-        this.options = data.options;
+        this.options = data.options ?? [];
         this.words = General.clearString(this.name).split(' ');
     }
     searchWord(wordToSearch){

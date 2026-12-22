@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Administrar productos</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" type="text/css" href="../style.css">
+        <link rel="stylesheet" type="text/css" href="productManagerStyle.css">
+    </head>
+    <body>
+        <h1 class="h1 title">Administrar productos</h1>
+
+        <div class="toolbar">
+            <input class="search-input" type="text" placeholder="Buscar producto o sabor..." autocomplete="off">
+            <p class="count-text"></p>
+            <button class="new-button" type="button">+ Nuevo producto</button>
+        </div>
+
+        <p class="empty-message" hidden>
+            Todavía no hay productos guardados en este navegador. Abre la caja una vez para que se carguen
+            los productos por defecto y después recarga esta página.
+        </p>
+
+        <div class="table-container">
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th class="sortable" data-sort="name">Nombre</th>
+                        <th class="sortable" data-sort="price">Precio</th>
+                        <th>Tipo</th>
+                        <th class="sortable" data-sort="priority">Prioridad</th>
+                        <th>Opciones (separadas por coma)</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody class="products-body"></tbody>
+            </table>
+            <p class="no-results" hidden>Ningún producto coincide con la búsqueda.</p>
+        </div>
+
+        <dialog class="new-dialog">
+            <form class="new-form" method="dialog">
+                <h2 class="dialog-title">Nuevo producto</h2>
+                <label>Nombre
+                    <input class="new-name" type="text" autocomplete="off" required>
+                </label>
+                <label>Tipo
+                    <select class="new-type">
+                        <option value="0">Normal (precio fijo)</option>
+                        <option value="2">Precio variable (se pregunta en cada venta)</option>
+                    </select>
+                </label>
+                <label>Precio
+                    <input class="new-price" type="number" min="0" step="50" value="0">
+                </label>
+                <label>Prioridad
+                    <input class="new-priority" type="number" min="0" step="1" value="0">
+                </label>
+                <label>Opciones (separadas por coma)
+                    <input class="new-options" type="text" autocomplete="off" placeholder="Verde, Amarillo">
+                </label>
+                <p class="form-error" hidden></p>
+                <div class="dialog-buttons">
+                    <button type="button" class="new-cancel">Cancelar</button>
+                    <button type="submit" class="primary">Crear</button>
+                </div>
+            </form>
+        </dialog>
+
+        <dialog class="delete-dialog">
+            <form method="dialog">
+                <p class="delete-message"></p>
+                <div class="dialog-buttons">
+                    <button value="cancel">Cancelar</button>
+                    <button value="delete" class="danger">Eliminar</button>
+                </div>
+            </form>
+        </dialog>
+
+        <p class="toast" hidden></p>
+
+        <script src="../Code/GeneralFunctions.js"></script>
+        <script src="../Code/DataSaver.js"></script>
+        <script src="../Code/Products/product.js"></script>
+        <script src="../Code/Clients/Client.js"></script>
+        <script src="productManager.js"></script>
+    </body>
+</html>

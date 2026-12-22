@@ -729,7 +729,7 @@ class ProductSearcher{
             new Product("Berenjena (Kilo)", 7000, 0, []),
             new Product("Congelado de Empanadas de Pollo", 18000, 0, []),
             new Product("Congelado de Empanadas de Hawaiana", 18000, 0, []),
-            new Product("Cerdo", 15000, 0, []),
+            new Product("Cerdo", 15000, 2, []),
             new Product("Lata Salchicha", 7800, 0, []),
             new Product("Bimbo Casero", 8500, 0, []),
             new Product("Aceite Gourmet", 24000, 0, []),
@@ -762,11 +762,23 @@ class ProductSearcher{
         if(!DataSaver.hasProductsData()){
             this.products = [...defaultProducts];
             DataSaver.saveProductsData(this.products);
-        }else
+        }else{
             this.products = DataSaver.getProductsData();
+
+            this.mappedProducts = {};
+            this.products.forEach(product => this.mappedProducts[product.name] = product);
+
+            defaultProducts.forEach(defProduct =>{
+                if(defProduct.name in this.mappedProducts){
+                    this.mappedProducts[defProduct.name].type = defProduct.type;
+                    this.mappedProducts[defProduct.name].priority = defProduct.priority;
+                }
+            });
+            
+        }
         
         
-            this.products = General.mergeSortByNameLength(this.products);
+        this.products = General.mergeSortByNameLength(this.products);
 
         this.updateNames();
     }

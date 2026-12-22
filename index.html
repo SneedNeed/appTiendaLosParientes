@@ -37,15 +37,22 @@
                         </div>
                     </div>
                 </div>
-                <a href="BillRegistry/billRegistryIndex.html" target="_blank">Registro facturas</a>
+                <a class="manager-link" href="BillRegistry/billRegistryIndex.html" target="_blank">Registro facturas</a>
+                <a class="manager-link" href="ProductManager/productManagerIndex.html" target="_blank">Administrador de Productos</a>
             </div>
             <div class="printerConection-container">
                 <div id="NotConection" class="printer-conection"></div>
                 <p>Conexión impresora</p>
             </div>
-            <div class="customBill-container">
-                <input type="checkbox" class="customBillButton">
-                <p>Factura Personalizada</p>
+            <div class="billModifiers-container">
+                <div class="customBill-container">
+                    <input type="checkbox" class="customBillButton">
+                    <p>Factura Personalizada</p>
+                </div>
+                <div class="billSum-container">
+                    <input type="checkbox" class="billSumButton">
+                    <p>Sumar facturas</p>
+                </div>
             </div>
         </header>
         <main class="main">
@@ -114,9 +121,18 @@
                 <button type="button" class="number-prompt-cancel">Cancelar</button>
             </form>
         </dialog>
+        <dialog class="option-prompt">
+            <form method="dialog">
+                <p class="option-prompt-message"></p>
+                <button type="button" class="option-prompt-button"></button>
+                <button type="button" class="option-prompt-button"></button>
+                <button type="button" class="option-prompt-button"></button>
+            </form>
+        </dialog>
 
         <script src="Code/GeneralFunctions.js"></script>
         <script src="Code/Logics/NumberPrompt.js"></script>
+        <script src="Code/Logics/OptionPrompt.js"></script>
         <script src="Code/html2Canvas.js"></script>
         <!--script type="module" src="Code/script.js"></script-->
         <script src="Code/DataSaver.js"></script>
