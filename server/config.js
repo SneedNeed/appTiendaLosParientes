@@ -11,7 +11,7 @@ module.exports = {
     headerLines: [
       "NIT 709505950",
       "Calle 27 # 22-188, Manga, Cartagena",
-      "Celular 317-6413560",
+      "Celular 317-6413560"
     ],
     footerLines: [
       "Domicilios gratis. Gracias por su compra",
