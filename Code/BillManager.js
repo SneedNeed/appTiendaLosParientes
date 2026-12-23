@@ -75,6 +75,7 @@ class BillManager{
         this.clearBillProducts();
         sumBillButton.disabled = false;
         sumBillButton.checked = false;
+        sumBills = false;
     }
     chooseRow(row){
         clearSelectors();
