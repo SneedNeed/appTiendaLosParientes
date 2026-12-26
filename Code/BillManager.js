@@ -13,15 +13,13 @@ class BillManager{
     edittingProduct;
     active = false;
 
-    constructor(sumBill){
-        this.sumBill = sumBill;
+    constructor(){
 
         this.active = true;
         this.products = [];
         this.total = 0;
         this.productsContainer.innerHTML = '';
         this.cash = 0;
-        this.customBill = false;
 
         const date = new Date();
         this.date = {
@@ -55,7 +53,7 @@ class BillManager{
         });*/
     }
     addBillToSum(){
-        if(this.sumBill){
+        if(sumBillButton.checked){
             const billName = `Factura ${this.products.length + 1}`;
             const actBill = this.addProduct({
                 name: billName,
@@ -73,9 +71,12 @@ class BillManager{
         }
         this.chooseRow(null);
         this.clearBillProducts();
+
+        customBillButton.disabled = false;
+        customBillButton.checked = false;
+
         sumBillButton.disabled = false;
         sumBillButton.checked = false;
-        sumBills = false;
     }
     chooseRow(row){
         clearSelectors();
@@ -96,7 +97,7 @@ class BillManager{
         
         activeDeleteButton(this.chosenRow);
         
-        if(this.sumBill)
+        if(sumBillButton.checked)
             activeEditButton(false);
         else
             activeEditButton(this.chosenRow);
@@ -115,7 +116,7 @@ class BillManager{
         for(let i = 0; i < this.products.length; i ++){
             this.products[i].ui.father.classList = `product ${i}`;
             this.products[i].index = i;
-            if(this.sumBill){
+            if(sumBillButton.checked){
                 const billName = `Factura ${i + 1}`;
                 this.products[i].name = billName;
                 this.products[i].product.name = billName;
@@ -126,7 +127,7 @@ class BillManager{
         this.updateTotalPriceText();
         this.updateProductsCount();
         
-        if(this.sumBill && this.active){
+        if(sumBillButton.checked && this.active){
             const last = this.products[this.products.length - 1];
             if(last && last.totalPrice <= 0)
                 this.startEditProductPrice(last, 1);
@@ -211,7 +212,7 @@ class BillManager{
         this.chooseRow(actProduct);
         //product.addEventListener('dblclick', e=>{e.preventDefault(); this.startEditProductPrice(actProduct, 1)});
 
-        if(this.customBill){
+        if(customBillButton.checked){
             actProduct.ui.price.textContent = '';
             this.startEditProductPrice(actProduct, 1);
         }else{
@@ -291,7 +292,7 @@ class BillManager{
             this.edittingProduct.amount = amount;
 
             const newPrice = parseNumber(this.edittingProduct.ui.price.textContent);
-            if(this.customBill){
+            if(customBillButton.checked){
                 console.log(this.edittingProduct);
                 this.edittingProduct.product.price = newPrice;
             }else if(this.edittingProduct.product.price != newPrice && this.lastEditType == 1){
@@ -350,7 +351,7 @@ class BillManager{
                 this.chooseRow(null);
                 productSearcher.focus();
                 
-                if(this.sumBill && this.active)
+                if(sumBillButton.checked && this.active)
                     this.addBillToSum();
             }
         }

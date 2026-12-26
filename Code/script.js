@@ -64,7 +64,6 @@ const pSearcher = new ProductSearcher();
 const cSearcher = new ClientSearcher();
 
 let billActive = false;
-let sumBills = false;
 
 let saleNum = 0;
 
@@ -263,6 +262,7 @@ const updateSaleNumByDate = ()=>{
 const startNewSell = saveLastBill=>{
     //if(billManager == null || !billManager.active){
         sumBillButton.disabled = true;
+        customBillButton.disabled = true;
         activeEditBillButton(false);
         
         if(saveLastBill && billManager != null && billManager.totalPrice > 0){
@@ -271,7 +271,7 @@ const startNewSell = saveLastBill=>{
 
 
         billId.textContent = updateSaleNumByDate() + 1;
-        billManager = new BillManager(sumBills);
+        billManager = new BillManager();
 
         extraContainer.hidden = true;
         activeStartSaleButton(false);
@@ -281,7 +281,7 @@ const startNewSell = saveLastBill=>{
         activeProductSearcher(true);
         activeClientSearcher(true);
 
-        if(!sumBills)
+        if(!sumBillButton.checked)
             productSearcher.focus();
 
     //}
@@ -462,13 +462,17 @@ const clearSelectors = ()=>{
     chooseOption(null, -1);
 }
 customBillButton.addEventListener('change', e=>{
-    if(billManager){
-        billManager.customBill = e.target.checked;
-    }
+    if(e.target.checked)
+        sumBillButton.checked = !e.target.checked;
+    //if(billManager){
+    //    billManager.customBill = e.target.checked;
+    //}
     productSearcher.focus();
 })
 sumBillButton.addEventListener('change', e=>{
-    sumBills = e.target.checked;
+    //sumBills = e.target.checked;
+    if(e.target.checked)
+        customBillButton.checked = !e.target.checked;
 })
 addEventListener('keydown', e=>{
     switch(e.key){
