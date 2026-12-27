@@ -791,15 +791,132 @@ class ProductSearcher{
             this.updateNames();
         return this.names.has(name.toLowerCase());
     }
+    #phoneticCache = new WeakMap();
+
     searchProduct(name /*string*/){
         let result = [];
+        const found = new Set();
         this.products.forEach(product=>{
             if((product.name.toLowerCase().startsWith(name.toLowerCase())) || product.searchWord(name)/* || product.searchOption(name)*/)
             {
                 result.push(product);
+                found.add(product);
             }
         });
-        return this.sortByPriority(result);
+        const similar = this.searchSimilar(name, found);
+        if(found.size == 0 && similar.length == 0)
+            return this.searchAbbreviation(name);
+        return [...this.sortByPriority(result), ...similar];
+    }
+
+    plainKey(text /*string*/){
+        return text.toLowerCase()
+            .normalize('NFD').replace(/\p{M}/gu, '')
+            .replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    phoneticKey(text /*string*/){
+        return text.toLowerCase()
+            .normalize('NFD').replace(/\p{M}/gu, '')
+            .replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim()
+            .replace(/ph/g, 'f').replace(/gh/g, 'g').replace(/sh|ch/g, 'C')
+            .replace(/ll/g, 'y').replace(/qu/g, 'k')
+            .replace(/([a-zC])\1+/g, '$1')
+            .replace(/gu(?=[ei])/g, 'g').replace(/[gj]/g, 'j')
+            .replace(/c(?=[ei])/g, 's').replace(/[zs]/g, 's').replace(/[cq]/g, 'k')
+            .replace(/v/g, 'b').replace(/w/g, 'u').replace(/h/g, '')
+            .replace(/y\b/g, 'i')
+            .replace(/\bs(?=[^aeiou\s0-9])/g, 'es');
+    }
+
+    phoneticKeysOf(product /*Product*/){
+        let cached = this.#phoneticCache.get(product);
+        if(!cached || cached.name !== product.name){
+            const full = this.phoneticKey(product.name);
+            cached = {name: product.name, full: full, words: full.split(' '), plain: this.plainKey(product.name).split(' ')};
+            this.#phoneticCache.set(product, cached);
+        }
+        return cached;
+    }
+
+    //Edit distance (with swapped letters) between the query and the beginning of the target
+    prefixDistance(query, target, limit){
+        const maxLength = Math.min(target.length, query.length + limit);
+        let beforePrevious = null;
+        let previous = Array.from({length: maxLength + 1}, (_, j)=> j);
+        for(let i = 1; i <= query.length; i++){
+            const current = [i];
+            for(let j = 1; j <= maxLength; j++){
+                const cost = query[i - 1] === target[j - 1] ? 0 : 1;
+                current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost);
+                if(i > 1 && j > 1 && query[i - 1] === target[j - 2] && query[i - 2] === target[j - 1])
+                    current[j] = Math.min(current[j], beforePrevious[j - 2] + 1);
+            }
+            beforePrevious = previous;
+            previous = current;
+        }
+        return Math.min(...previous);
+    }
+
+    searchSimilar(text /*string*/, found /*Set<Product>*/){
+        const queryKey = this.phoneticKey(text);
+        const length = queryKey.replace(/ /g, '').length;
+        if(length < 3)
+            return [];
+
+        const limit = length <= 4 ? 0 : (length <= 7 ? 1 : 2);
+        const maxDistance = found.size > 0 ? 0 : limit;
+        const groups = Array.from({length: 6}, ()=> []);
+        this.products.forEach(product=>{
+            if(found.has(product))
+                return;
+            const keys = this.phoneticKeysOf(product);
+            const targets = queryKey.includes(' ') ? [keys.full] : keys.words;
+            let bestGroup = groups.length;
+            for(const target of targets){
+                if(target[0] !== queryKey[0])
+                    continue;
+                const distance = this.prefixDistance(queryKey, target, limit);
+                if(distance <= maxDistance)
+                    bestGroup = Math.min(bestGroup, distance * 2 + (target.length <= queryKey.length + distance ? 0 : 1));
+            }
+            if(bestGroup < groups.length)
+                groups[bestGroup].push(product);
+        });
+        return groups.flatMap(group => this.sortByPriority(group));
+    }
+
+    //Letters of the query appear in order inside the word ("elt" in "electrolit"). Returns the letters skipped, or -1
+    skippedLetters(query, word){
+        if(query[0] !== word[0])
+            return -1;
+        let position = 0;
+        for(const letter of query){
+            position = word.indexOf(letter, position);
+            if(position === -1)
+                return -1;
+            position++;
+        }
+        return position - query.length;
+    }
+
+    searchAbbreviation(text /*string*/){
+        const query = this.plainKey(text).replace(/ /g, '');
+        if(query.length < 3)
+            return [];
+
+        const groups = [];
+        this.products.forEach(product=>{
+            let best = -1;
+            for(const word of this.phoneticKeysOf(product).plain){
+                const skipped = this.skippedLetters(query, word);
+                if(skipped !== -1 && (best === -1 || skipped < best))
+                    best = skipped;
+            }
+            if(best !== -1)
+                (groups[best] ??= []).push(product);
+        });
+        return groups.filter(Boolean).flatMap(group => this.sortByPriority(group));
     }
 
     sortByPriority(products){

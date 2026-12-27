@@ -19,7 +19,7 @@ class Product{
         this.type = data.type;
         this.priority = data.priority ?? 0;
         this.options = data.options ?? [];
-        this.words = General.clearString(this.name).split(' ');
+        this.words = General.clearString(this.name).split(' ') ?? [];
     }
     searchWord(wordToSearch){
         for(const word of this.words){

@@ -367,8 +367,7 @@ input[type="checkbox"]:disabled + label {
 /* Buttons */
 
 .buttons-container {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     flex-shrink: 0;
     gap: 8px;
     width: 124px;

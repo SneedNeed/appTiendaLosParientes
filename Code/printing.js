@@ -35,7 +35,7 @@ const printCurrentInvoice = async () => {
 document.addEventListener("keydown", (e) => {
   if (e.key !== "F11") return;
   e.preventDefault();
-  if (!e.repeat) printCurrentInvoice();
+  //if (!e.repeat) printCurrentInvoice();
 });
 
 receiptPrinter.start();

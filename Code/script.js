@@ -32,6 +32,7 @@ const deleteButton = document.querySelector('.delete-button');
 const cancelButton = document.querySelector('.cancel-button');
 const copyBillButton = document.querySelector('.copy-button');
 const printBillButton = document.querySelector('.print-button');
+const cashDrawerButton = document.querySelector('.openCashDrawer');
 
 const billContainer = document.querySelector('.bill-container');
 
@@ -39,17 +40,44 @@ const billContainer = document.querySelector('.bill-container');
 
 //Buttons
 
-const activeEditButton = active =>
-    {editButton.disabled = !active; editPriceButton.disabled = !active};
+const activeEditButton = active =>{
+    editButton.disabled = !active; 
+    editPriceButton.disabled = !active;
+    
+    editButton.hidden = !active;
+    editPriceButton.hidden = !active;
+};
 
-const activeDeleteButton = active => deleteButton.disabled = !active;
-const activeStartSaleButton = active => startBillButton.disabled = !active;
-const activeFinishSaleButton = active => endBillButton.disabled = !active;
-const activeCopyBillButton = active => copyBillButton.disabled = !active;
-const activeEditBillButton = active => editBillButton.disabled = !active;
+const activeDeleteButton = active => {
+    deleteButton.disabled = !active;
+    deleteButton.hidden = !active;
 
-const activeProductSearcher = active => productSearcher.disabled = !active;
-const activeClientSearcher = active => clientSearcher.disabled = !active;
+};
+const activeStartSaleButton = active =>{
+    startBillButton.disabled = !active;
+    startBillButton.hidden = !active;
+
+};
+
+const activeFinishSaleButton = active =>{
+    endBillButton.disabled = !active
+    endBillButton.hidden = !active;
+}
+const activeCopyBillButton = active =>{
+    copyBillButton.disabled = !active;
+    copyBillButton.hidden = !active;
+};
+const activeEditBillButton = active =>{
+    editBillButton.disabled = !active;
+    editBillButton.hidden = !active;
+}
+
+const activeProductSearcher = active =>{
+    productSearcher.disabled = !active;
+}
+const activeClientSearcher = active =>{
+    clientSearcher.disabled = !active;
+}
 
 
 const date = new Date();
@@ -461,6 +489,13 @@ const clearSelectors = ()=>{
 
     chooseOption(null, -1);
 }
+const openCashDrawer = e =>{
+    try{
+        if(!e.repeat) receiptPrinter.openCashDrawer();
+    }catch(error){
+        console.error(error.message);
+    }
+}
 customBillButton.addEventListener('change', e=>{
     if(e.target.checked)
         sumBillButton.checked = !e.target.checked;
@@ -474,6 +509,10 @@ sumBillButton.addEventListener('change', e=>{
     if(e.target.checked)
         customBillButton.checked = !e.target.checked;
 })
+cashDrawerButton.addEventListener('click', e => openCashDrawer(e));
+
+
+
 addEventListener('keydown', e=>{
     switch(e.key){
         case 'ArrowDown':
@@ -520,6 +559,10 @@ addEventListener('keydown', e=>{
         case 'F11':
             e.preventDefault();
             if (!e.repeat) printCurrentInvoice();
+            break;
+        case 'F12':
+            e.preventDefault();
+            openCashDrawer(e);
             break;
         case 'Enter':
             e.preventDefault();
