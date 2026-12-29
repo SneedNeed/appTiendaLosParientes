@@ -1,6 +1,7 @@
 const searchInput = document.querySelector('.search-input');
 const countText = document.querySelector('.count-text');
 const newButton = document.querySelector('.new-button');
+const exportButton = document.querySelector('.export-button');
 const emptyMessage = document.querySelector('.empty-message');
 const tableContainer = document.querySelector('.table-container');
 const tableBody = document.querySelector('.products-body');
@@ -306,11 +307,49 @@ const createProduct = () => {
     showToast('Producto creado ✓');
 };
 
+const cleanField = text => String(text).replace(/[;,\r\n]+/g, ' ').replace(/\s+/g, ' ').replace(/^#+/, '').trim();
+const pad = number => String(number).padStart(2, '0');
+
+const buildPricesText = items => {
+    const now = new Date();
+    const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}:00`;
+    const lines = [
+        '# Los Parientes - lista de precios para el buscador del celular',
+        `#updated=${stamp}`,
+        'Producto;Precio;Tipo;Prioridad;Opciones'
+    ];
+    items.forEach(product => lines.push([
+        cleanField(product.name),
+        product.price,
+        product.type,
+        product.priority,
+        product.options.map(cleanField).join(', ')
+    ].join(';')));
+    return lines.join('\n') + '\n';
+};
+
+const exportPrices = () => {
+    const fresh = DataSaver.getProductsData();
+    if(!fresh){
+        showToast('No hay productos para exportar.', true);
+        return;
+    }
+
+    const blob = new Blob([buildPricesText(fresh)], {type: 'text/plain;charset=utf-8'});
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'prices.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    showToast(`prices.txt descargado (${fresh.length} productos)`);
+};
+
 const refresh = () => {
     const hasData = loadProducts();
     emptyMessage.hidden = hasData;
     tableContainer.hidden = !hasData;
     newButton.disabled = !hasData;
+    exportButton.disabled = !hasData;
     render();
 };
 
@@ -322,6 +361,7 @@ searchInput.addEventListener('keydown', e => {
     }
 });
 newButton.addEventListener('click', openNewDialog);
+exportButton.addEventListener('click', exportPrices);
 document.querySelector('.new-cancel').addEventListener('click', () => newDialog.close());
 newForm.addEventListener('submit', e => {
     e.preventDefault();

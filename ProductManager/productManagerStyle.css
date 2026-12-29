@@ -44,6 +44,7 @@ dialog select:focus {
 }
 
 .new-button,
+.export-button,
 dialog button {
     height: 40px;
     padding: 0 16px;
@@ -78,7 +79,13 @@ dialog button.danger {
     color: var(--white-color);
 }
 
-.new-button:disabled {
+.export-button:hover {
+    background: var(--accent-soft-color);
+    border-color: var(--accent-color);
+}
+
+.new-button:disabled,
+.export-button:disabled {
     background: var(--disabled-background);
     border-color: var(--disabled-background);
     color: var(--disabled-color);
